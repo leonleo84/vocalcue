@@ -694,7 +694,7 @@
     <button class="menu-item" id="tab-info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg><span>Informazioni</span></button>
     <button class="menu-item" id="tab-instructions"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg><span>Istruzioni</span></button>
     <button class="menu-item" id="tab-memory"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="18" x2="15" y2="18"/></svg><span>Memoria dispositivo</span></button>
-    <button class="menu-item hidden" id="tab-drive"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12"/><path d="M12 3l7 12H5L12 3Z"/></svg><span>Drive</span></button>
+    <button class="menu-item hidden" id="tab-drive"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12"/><path d="M12 3l7 12H5L12 3Z"/></svg><span>Memoria Google Drive</span></button>
     <button class="menu-item" id="tab-config"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg><span>Configurazione</span></button>
     <button class="menu-item" id="tab-release"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M5 10l7-4 7 4-7 4-7-4Z"/><path d="M5 10v8l7 4 7-4v-8"/></svg><span>Note di rilascio</span></button>
   </div>
@@ -1018,7 +1018,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261219211354 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261219212545 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2304,7 +2304,7 @@ async function enablePitchShift(semitones){
 
     if(pitchAudioCtx.state === 'suspended'){ try{ await pitchAudioCtx.resume(); }catch(e){} }
 
-    pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(100, (resumeAt / audioBuffer.duration) * 100));
+    pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, resumeAt / audioBuffer.duration));
     pitchCurrentTimeCache = resumeAt;
     pitchEngineActive = true;
 
@@ -2394,7 +2394,7 @@ function seekTo(time){
   if(!track) return;
   if(pitchEngineActive && pitchSourceBuffer){
     try{
-      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(100, (time / pitchSourceBuffer.duration) * 100));
+      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, time / pitchSourceBuffer.duration));
       pitchCurrentTimeCache = time;
       resumePitchEngine();
       el('time-readout').textContent = fmtTime(time);
@@ -2415,7 +2415,7 @@ function setCurrentTime(time){
   time = Math.max(0, time);
   if(pitchEngineActive && pitchSourceBuffer){
     try{
-      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(100, (time / pitchSourceBuffer.duration) * 100));
+      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, time / pitchSourceBuffer.duration));
       pitchCurrentTimeCache = time;
     }catch(e){ /* ignora */ }
     el('time-readout').textContent = fmtTime(time);
