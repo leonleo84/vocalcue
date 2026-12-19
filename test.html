@@ -678,6 +678,7 @@
     <button class="menu-item" id="tab-info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg><span>Informazioni</span></button>
     <button class="menu-item" id="tab-instructions"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg><span>Istruzioni</span></button>
     <button class="menu-item" id="tab-memory"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="18" x2="15" y2="18"/></svg><span>Memoria dispositivo</span></button>
+    <button class="menu-item hidden" id="tab-drive"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12"/><path d="M12 3l7 12H5L12 3Z"/></svg><span>Drive</span></button>
     <button class="menu-item" id="tab-config"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg><span>Configurazione</span></button>
     <button class="menu-item" id="tab-release"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M5 10l7-4 7 4-7 4-7-4Z"/><path d="M5 10v8l7 4 7-4v-8"/></svg><span>Note di rilascio</span></button>
   </div>
@@ -841,9 +842,10 @@
       </details>
 
       <details class="faq-item">
-        <summary>La cartella VocalCue</summary>
+        <summary>La cartella VocalCue (se non usi l'accesso Google)</summary>
         <div class="faq-content">
-          <p>Non è un requisito tecnico dell'app — puoi tenere i file audio ovunque preferisci — ma ti consigliamo di creare un'unica cartella dedicata, chiamata ad esempio <code>VocalCue</code>, sul tuo dispositivo (o dentro Google Drive, se vuoi tenerla sincronizzata tra più dispositivi). Avere tutti i file in un solo posto rende molto più veloce ritrovarli ogni volta che l'app te li richiede, invece di doverli cercare tra cartelle diverse.</p>
+          <p>Se accedi con il tuo account Google (vedi la voce "Accesso con Google" più sopra), questa sezione non ti riguarda: l'app salva e ritrova da sola i file audio nella cartella "VocalCue" che crea nel tuo Drive, senza bisogno di organizzare nulla a mano. Quanto segue vale per chi preferisce non usare l'accesso Google, o come soluzione di ripiego nei rari casi in cui Drive non risponda.</p>
+          <p>Non è un requisito tecnico dell'app — puoi tenere i file audio ovunque preferisci — ma ti consigliamo di creare un'unica cartella dedicata sul tuo dispositivo, chiamata ad esempio <code>VocalCue</code>. Avere tutti i file in un solo posto rende molto più veloce ritrovarli ogni volta che l'app te li richiede, invece di doverli cercare tra cartelle diverse.</p>
           <p>Su qualsiasi piattaforma — computer, Android o iPhone — il funzionamento è lo stesso: copia prima il file audio nella cartella VocalCue, poi selezionalo dall'app quando richiesto. Il nome del file atteso è sempre indicato accanto al nome della traccia nel menu a tendina, così sai sempre quale cercare. Come controllo aggiuntivo, l'app ricorda la dimensione e la durata del file usato per creare i marcatori: se un giorno selezioni un file che sembra diverso, ti chiederà conferma esplicita prima di usarlo, dandoti la possibilità di sceglierne un altro.</p>
           <p><strong>Selezionare un file da Google Drive su iPhone:</strong> se Drive non compare nella schermata di selezione, apri l'app File di iOS, tocca "Sfoglia" in basso, poi i tre puntini (o "Modifica") in alto a destra e attiva l'interruttore accanto a "Google Drive" — da quel momento resterà visibile ogni volta che scegli un file, anche da VocalCue. Serve avere l'app Google Drive installata e l'accesso effettuato con il proprio account.</p>
           <p><strong>Nota:</strong> il selettore di file mostra tutti i file, non solo quelli che il telefono riconosce come audio — questo evita che alcuni mp3 (specialmente quelli scaricati con convertitori online) risultino erroneamente non selezionabili. Scegli comunque il file audio giusto: se per errore ne scegli uno non riproducibile, l'app te lo segnala.</p>
@@ -867,7 +869,8 @@
       <details class="faq-item">
         <summary>"Mantieni in memoria su questo dispositivo"</summary>
         <div class="faq-content">
-          <p>Opzione per evitare di riselezionare il file ogni volta: salva il file audio direttamente nel browser, fino a un totale di 250 MB su tutti i progetti insieme. Se lo spazio non basta per una nuova traccia, l'app ti chiederà quale traccia già salvata rimuovere per fare posto.</p>
+          <p>Opzione per evitare di riselezionare il file ogni volta <strong>su questo stesso dispositivo</strong>: salva il file audio direttamente nel browser, fino a un totale di 250 MB su tutti i progetti insieme. Se lo spazio non basta per una nuova traccia, l'app ti chiederà quale traccia già salvata rimuovere per fare posto.</p>
+          <p>È diversa dall'accesso con Google: questa resta legata al singolo browser/dispositivo (non ti segue su altri telefoni), ma funziona anche senza connessione a internet e senza dover accedere con nessun account. Se accedi con Google, per lo stesso scopo (non dover riselezionare il file) di solito ti basta quello — usa questa opzione in aggiunta solo se vuoi poter aprire quella traccia anche offline, o se preferisci non usare l'accesso Google.</p>
           <p>Nel menu, la voce <strong>"Memoria dispositivo"</strong> mostra l'elenco di tutte le tracce attualmente salvate in questo modo, con nome, dimensione e data di salvataggio, e quanto spazio stai occupando sul totale di 250 MB disponibili. Da lì puoi rimuoverne una in qualsiasi momento toccando l'icona del cestino accanto ad essa: questo libera <strong>spazio</strong> nell'app, ma <strong>non elimina la traccia dall'app</strong> — i suoi marcatori restano intatti, semplicemente la prossima volta che la selezioni ti verrà richiesto di riselezionare il file audio manualmente, come per qualsiasi altra traccia non mantenuta in memoria.</p>
         </div>
       </details>
@@ -880,10 +883,11 @@
       </details>
 
       <details class="faq-item">
-        <summary>Esportare/importare la configurazione — il tuo unico vero salvataggio</summary>
+        <summary>Esportare/importare la configurazione</summary>
         <div class="faq-content">
-          <p>Progetti, tracce e marcatori vengono tenuti solo nella memoria di questo browser su questo dispositivo: non c'è alcun salvataggio automatico altrove. Se svuoti la cache, disinstalli il browser, cambi telefono o semplicemente quella memoria viene cancellata, perdi tutto senza preavviso.</p>
-          <p>Per questo motivo, "Esporta progetti…" (che trovi nel menu, alla voce <strong>"Configurazione"</strong>) non è un'opzione solo per trasferire i dati su un altro dispositivo: è <strong>l'unico modo per avere una copia di sicurezza reale</strong> del tuo lavoro. Usalo regolarmente — ad esempio dopo ogni sessione in cui aggiungi tracce o marcatori. Alla pressione del pulsante ti verrà chiesto quali progetti includere nel file esportato: puoi esportarli tutti o solo quelli che ti interessano in quel momento. Conserva il file JSON scaricato in un posto sicuro (es. email a te stesso, Google Drive).</p>
+          <p>Progetti, tracce e marcatori vengono tenuti nella memoria di questo browser su questo dispositivo. <strong>Se non accedi con il tuo account Google</strong>, questo è l'unico posto in cui vivono: se svuoti la cache, disinstalli il browser, cambi telefono o semplicemente quella memoria viene cancellata, perdi tutto senza preavviso — in quel caso, esportare regolarmente è l'unico modo per avere una copia di sicurezza reale del tuo lavoro.</p>
+          <p><strong>Se invece accedi con Google</strong>, la tua configurazione viene già salvata automaticamente nel tuo Drive a ogni modifica: esportare non è più indispensabile come salvataggio, ma resta comodo per due cose diverse — tenere una copia extra in un posto totalmente indipendente (nel caso avessi mai problemi con l'account Google stesso), oppure condividere solo alcuni progetti con un collega.</p>
+          <p>"Esporta progetti…" (che trovi nel menu, alla voce <strong>"Configurazione"</strong>): alla pressione del pulsante ti verrà chiesto quali progetti includere nel file esportato — puoi esportarli tutti o solo quelli che ti interessano in quel momento. Conserva il file JSON scaricato in un posto sicuro (es. email a te stesso, un altro cloud).</p>
           <p>"Importa progetti…", nella stessa sezione, legge un file esportato in precedenza e ti mostra quali progetti contiene, lasciandoti scegliere quali aggiungere. <strong>Attenzione:</strong> se un progetto selezionato ha lo stesso nome di uno già presente nell'app, l'app ti chiede conferma e, se confermi, <strong>lo sostituisce del tutto, tracce e marcatori compresi</strong>. Solo i progetti con un nome diverso vengono aggiunti come nuovi, senza toccare nulla di esistente. Prima di importare, controlla sempre di non avere già un progetto con lo stesso nome a cui tieni.</p>
         </div>
       </details>
@@ -903,6 +907,14 @@
       <div id="memory-usage-summary" class="filename-hint"></div>
       <ul class="memory-list" id="memory-list"></ul>
       <p class="empty-note hidden" id="memory-empty">Nessuna traccia attualmente mantenuta in memoria su questo dispositivo.</p>
+    </div>
+  </section>
+
+  <section id="view-drive" class="hidden">
+    <div class="inst-body">
+      <p class="filename-hint" id="drive-usage-summary"></p>
+      <ul class="memory-list" id="drive-list"></ul>
+      <p class="empty-note hidden" id="drive-empty">Nessuna traccia ancora caricata su Drive.</p>
     </div>
   </section>
 
@@ -975,7 +987,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261219111520 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261219210320 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -989,7 +1001,7 @@
 // ---------- State ----------
 const GOOGLE_CLIENT_ID = '834831244778-as2onvnd5stqdg1jsf19h5d9vjbd3vfe.apps.googleusercontent.com';
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
-const DRIVE_FOLDER_NAME = 'VocalCue';
+const DRIVE_FOLDER_NAME = 'VocalCue (TEST)';
 const DRIVE_CONFIG_FILE_NAME = 'vocalcue-config.json';
 
 const CONFIG_KEY = 'vocalcue_config_v2_test';
@@ -1490,14 +1502,15 @@ el('audio-file-input').addEventListener('change', (e)=>{
 
 // ---------- Tabs (Informazioni / Istruzioni / Memoria dispositivo) ----------
 function selectInfoTab(view){
-  const tabs = { projects: 'tab-projects', info: 'tab-info', instructions: 'tab-instructions', memory: 'tab-memory', config: 'tab-config', release: 'tab-release' };
-  const panels = { projects: 'view-projects', info: 'view-info', instructions: 'view-instructions', memory: 'view-memory', config: 'view-config', release: 'view-release' };
+  const tabs = { projects: 'tab-projects', info: 'tab-info', instructions: 'tab-instructions', memory: 'tab-memory', drive: 'tab-drive', config: 'tab-config', release: 'tab-release' };
+  const panels = { projects: 'view-projects', info: 'view-info', instructions: 'view-instructions', memory: 'view-memory', drive: 'view-drive', config: 'view-config', release: 'view-release' };
   Object.keys(tabs).forEach(key=>{
     el(tabs[key]).classList.toggle('active', key === view);
     el(panels[key]).classList.toggle('hidden', key !== view);
   });
   closeInfoMenu();
   if(view === 'memory') renderMemoryList();
+  if(view === 'drive') renderDriveList();
 }
 function openInfoMenu(){
   el('menu-dropdown').classList.add('open');
@@ -1520,6 +1533,7 @@ el('tab-projects').addEventListener('click', ()=> selectInfoTab('projects'));
 el('tab-info').addEventListener('click', ()=> selectInfoTab('info'));
 el('tab-instructions').addEventListener('click', ()=> selectInfoTab('instructions'));
 el('tab-memory').addEventListener('click', ()=> selectInfoTab('memory'));
+el('tab-drive').addEventListener('click', ()=> selectInfoTab('drive'));
 el('tab-config').addEventListener('click', ()=> selectInfoTab('config'));
 el('tab-release').addEventListener('click', ()=> selectInfoTab('release'));
 
@@ -1597,6 +1611,69 @@ async function renderMemoryList(){
         if(track.id === currentTrackId) updateKeepCurrentButton(track);
       }
       renderMemoryList();
+    });
+
+    li.appendChild(info);
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+
+function getDriveItems(){
+  const items = [];
+  config.projects.forEach(p=>{
+    p.tracks.forEach(t=>{
+      if(t.driveFileId){
+        items.push({ projectId: p.id, trackId: t.id, name: t.name, projectName: p.name, fileName: t.fileName || '', driveFileId: t.driveFileId });
+      }
+    });
+  });
+  return items;
+}
+
+function renderDriveList(){
+  const list = el('drive-list');
+  const empty = el('drive-empty');
+  const summary = el('drive-usage-summary');
+  list.innerHTML = '';
+  const items = getDriveItems();
+  summary.textContent = items.length + (items.length === 1 ? ' traccia caricata su Drive.' : ' tracce caricate su Drive.');
+  if(items.length === 0){
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  items.sort((a,b)=> a.name.localeCompare(b.name, 'it', {sensitivity:'base'}));
+  items.forEach(it=>{
+    const li = document.createElement('li');
+
+    const info = document.createElement('div');
+    info.className = 'memory-item-info';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'memory-item-name';
+    nameEl.textContent = it.name + (it.projectName ? '  (' + it.projectName + ')' : '');
+    const metaEl = document.createElement('div');
+    metaEl.className = 'memory-item-meta';
+    metaEl.textContent = it.fileName || 'Su Google Drive';
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'icon-btn danger';
+    delBtn.setAttribute('aria-label', 'Rimuovi da Drive');
+    delBtn.title = 'Rimuovi da Drive';
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+    delBtn.addEventListener('click', async ()=>{
+      if(!confirm('Rimuovere "' + it.name + '" da Google Drive? Il file verrà eliminato dalla cartella "' + DRIVE_FOLDER_NAME + '" sul tuo Drive; la traccia e i suoi marcatori restano nell\'app.')) return;
+      try{
+        await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + it.driveFileId, { method: 'DELETE' });
+      }catch(e){ /* se la chiamata fallisce, rimuoviamo comunque il riferimento locale */ }
+      const track = findTrackById(it.trackId);
+      if(track) delete track.driveFileId;
+      saveConfig();
+      renderTrackSelect();
+      renderDriveList();
+      showToast('Traccia rimossa da Drive.');
     });
 
     li.appendChild(info);
@@ -2309,12 +2386,15 @@ el('google-account-chip').addEventListener('click', ()=>{
   driveConfigFileId = null;
   el('google-account-chip').classList.add('hidden');
   el('btn-google-signin').classList.remove('hidden');
+  el('tab-drive').classList.add('hidden');
+  if(!el('view-drive').classList.contains('hidden')) selectInfoTab('projects');
   showToast('Disconnesso da Google.');
 });
 
 async function onGoogleSignedIn(){
   el('btn-google-signin').classList.add('hidden');
   el('google-account-chip').classList.remove('hidden');
+  el('tab-drive').classList.remove('hidden');
   el('google-account-name').textContent = 'Connesso';
   try{
     const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
