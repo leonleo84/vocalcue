@@ -535,6 +535,9 @@
     margin-top: -6px;
     margin-bottom: 0;
   }
+  #drive-upload-row{
+    margin-top: 2px;
+  }
   .keep-current-link{
     background: none;
     border: none;
@@ -769,6 +772,13 @@
       <button class="small" id="btn-seek-fwd1">+1s</button>
       <button class="small" id="btn-seek-fwd5">+5s</button>
     </div>
+    <div class="row pitch-row hidden" id="pitch-control-row">
+      <span class="pitch-label">Tonalità</span>
+      <span class="pitch-value" id="pitch-value">0 semitoni</span>
+      <button class="small" id="btn-pitch-down" disabled>−1</button>
+      <button class="small" id="btn-pitch-up" disabled>+1</button>
+      <button class="small ghost" id="btn-pitch-reset" disabled>Reset</button>
+    </div>
     <div class="row">
       <button class="primary" id="btn-add-marker">Segna marcatore</button>
     </div>
@@ -776,16 +786,12 @@
       <button id="btn-loop-start" disabled>Segna inizio loop</button>
       <button id="btn-loop-end" disabled>Segna fine loop</button>
     </div>
-    <div class="row pitch-row hidden" id="pitch-control-row">
-      <span class="pitch-label">Tonalità</span>
-      <button class="small" id="btn-pitch-down" disabled>−1</button>
-      <span class="pitch-value" id="pitch-value">0</span>
-      <button class="small" id="btn-pitch-up" disabled>+1</button>
-      <button class="small ghost" id="btn-pitch-reset" disabled>Reset</button>
-    </div>
     <p class="filename-hint hidden" id="loop-pending-hint"></p>
     <div class="keep-current-row hidden" id="keep-current-row">
       <button class="keep-current-link" id="btn-keep-current-in-browser">Mantieni in memoria su questo dispositivo</button>
+    </div>
+    <div class="keep-current-row hidden" id="drive-upload-row">
+      <button class="keep-current-link" id="btn-upload-current-to-drive">Carica questa traccia su Drive</button>
     </div>
   </section>
 
@@ -852,6 +858,7 @@
         <summary>Accesso con Google</summary>
         <div class="faq-content">
           <p>Il pulsante "Accedi con Google" nell'intestazione collega l'app al tuo account Google. Da quel momento, ogni file audio che carichi viene salvato automaticamente anche in una cartella "VocalCue" dedicata nel tuo Drive personale, insieme a una copia della tua configurazione (progetti, tracce, marcatori, loop). Il vantaggio: aprendo l'app da un altro dispositivo e accedendo con lo stesso account, ritrovi tutto da solo — niente più riselezione manuale dei file.</p>
+          <p>Se avevi già caricato delle tracce <strong>prima</strong> di accedere con Google, queste non vengono spostate automaticamente su Drive. Per farlo: seleziona quella traccia, e sotto il player comparirà il link "Carica questa traccia su Drive" — toccalo per caricarla a posteriori.</p>
           <p>L'app può creare e leggere solo i file che crea lei stessa nel tuo Drive (non l'intero Drive): è la stessa logica di permesso limitato usata da molte altre app. Se non accedi, o se Drive non risponde per qualche motivo, l'app continua a funzionare esattamente come prima, in locale su questo dispositivo.</p>
         </div>
       </details>
@@ -1018,7 +1025,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261219212545 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261219213204 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2008,6 +2015,17 @@ function updateKeepCurrentButton(track){
   }
 }
 
+function updateDriveUploadButton(track){
+  const row = el('drive-upload-row');
+  // Visibile solo per tracce da file, già caricate in memoria, connessi a Google
+  // e non ancora presenti su Drive (es. caricate prima di aver effettuato l'accesso).
+  if(!track || track.type !== 'file' || !currentPlayableBlob || !googleAccessToken || track.driveFileId){
+    row.classList.add('hidden');
+    return;
+  }
+  row.classList.remove('hidden');
+}
+
 let playerReady = false;
 function setAddMarkerEnabled(enabled){
   playerReady = enabled;
@@ -2044,6 +2062,7 @@ async function loadTrackIntoPlayer(track, directFile){
     el('yt-player-box').classList.remove('hidden');
     el('pitch-control-row').classList.add('hidden');
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
     loadYoutube(track.youtubeId);
     setAddMarkerEnabled(true);
     return;
@@ -2073,6 +2092,7 @@ async function loadTrackIntoPlayer(track, directFile){
   if(!fileToPlay){
     promptManualFile(track);
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
     return;
   }
 
@@ -2081,6 +2101,7 @@ async function loadTrackIntoPlayer(track, directFile){
   audio.src = currentObjectUrl;
   currentPlayableBlob = fileToPlay;
   updateKeepCurrentButton(track);
+  updateDriveUploadButton(track);
   setAddMarkerEnabled(true);
 
   // Alla creazione della traccia (directFile presente), registriamo un'impronta del file
@@ -2125,6 +2146,7 @@ el('manual-reselect-input').addEventListener('change', (e)=>{
     el('audio-player-box').classList.remove('hidden');
     currentPlayableBlob = f;
     updateKeepCurrentButton(getCurrentTrack());
+    updateDriveUploadButton(getCurrentTrack());
     setAddMarkerEnabled(true);
   }
 
@@ -2183,6 +2205,29 @@ el('btn-keep-current-in-browser').addEventListener('click', async ()=>{
   } finally {
     setButtonLoading(btn, false);
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
+  }
+});
+
+el('btn-upload-current-to-drive').addEventListener('click', async ()=>{
+  const track = getCurrentTrack();
+  if(!track || !currentPlayableBlob){ showToast('Nessun file caricato da caricare su Drive.'); return; }
+  if(!googleAccessToken){ showToast('Accedi con Google per usare questa funzione.'); return; }
+  const btn = el('btn-upload-current-to-drive');
+  setButtonLoading(btn, true, 'Caricamento su Drive…');
+  try{
+    const fileForUpload = (currentPlayableBlob instanceof File)
+      ? currentPlayableBlob
+      : new File([currentPlayableBlob], track.fileName || track.name, { type: currentPlayableBlob.type || 'audio/mpeg' });
+    track.driveFileId = await uploadFileToDrive(fileForUpload);
+    saveConfig();
+    renderTrackSelect();
+    showToast('Traccia caricata su Drive.');
+  }catch(e){
+    showToast('Non è stato possibile caricare il file su Drive. Riprova più tardi.');
+  } finally {
+    setButtonLoading(btn, false);
+    updateDriveUploadButton(track);
   }
 });
 
@@ -2345,8 +2390,8 @@ async function applyPitchSemitones(){
 }
 
 function updatePitchLabel(){
-  const label = pitchSemitones === 0 ? '0' : (pitchSemitones > 0 ? '+' + pitchSemitones : String(pitchSemitones));
-  el('pitch-value').textContent = label;
+  const number = pitchSemitones === 0 ? '0' : (pitchSemitones > 0 ? '+' + pitchSemitones : String(pitchSemitones));
+  el('pitch-value').textContent = number + ' semitoni';
 }
 
 function resetPitchControl(){
@@ -2613,6 +2658,7 @@ el('google-account-chip').addEventListener('click', ()=>{
   el('btn-google-signin').classList.remove('hidden');
   el('tab-drive').classList.add('hidden');
   if(!el('view-drive').classList.contains('hidden')) selectInfoTab('projects');
+  updateDriveUploadButton(getCurrentTrack());
   showToast('Disconnesso da Google.');
 });
 
@@ -2621,6 +2667,7 @@ async function onGoogleSignedIn(){
   el('google-account-chip').classList.remove('hidden');
   el('tab-drive').classList.remove('hidden');
   el('google-account-name').textContent = 'Connesso';
+  updateDriveUploadButton(getCurrentTrack());
   try{
     const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
       headers: { Authorization: 'Bearer ' + googleAccessToken }
