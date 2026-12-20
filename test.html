@@ -437,22 +437,6 @@
     color: #26190a;
     font-weight: 600;
   }
-  .pitch-row{
-    align-items: center;
-  }
-  .pitch-label{
-    flex: 0 0 auto;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-  }
-  .pitch-value{
-    flex: 0 0 auto;
-    min-width: 28px;
-    text-align: center;
-    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
-    color: var(--accent-2);
-    font-size: 0.95rem;
-  }
   .fine-seek-row button{
     font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   }
@@ -772,13 +756,6 @@
       <button class="small" id="btn-seek-fwd1">+1s</button>
       <button class="small" id="btn-seek-fwd5">+5s</button>
     </div>
-    <div class="row pitch-row hidden" id="pitch-control-row">
-      <span class="pitch-label">Tonalità</span>
-      <span class="pitch-value" id="pitch-value">0 semitoni</span>
-      <button class="small" id="btn-pitch-down" disabled>−1</button>
-      <button class="small" id="btn-pitch-up" disabled>+1</button>
-      <button class="small ghost" id="btn-pitch-reset" disabled>Reset</button>
-    </div>
     <div class="row">
       <button class="primary" id="btn-add-marker">Segna marcatore</button>
     </div>
@@ -886,14 +863,6 @@
         <summary>Marcatori</summary>
         <div class="faq-content">
           <p>Metti in pausa la traccia nel punto che vuoi memorizzare e tocca "Segna marcatore": ti verrà chiesta un'etichetta (es. "Ritornello"). Tocca il pulsante play accanto a un marcatore nella lista per far ripartire la traccia esattamente da lì. Ogni marcatore può essere rinominato o eliminato singolarmente.</p>
-        </div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Cambiare la tonalità</summary>
-        <div class="faq-content">
-          <p>Per le tracce caricate da file (o da Drive), i pulsanti "−1"/"+1" nella sezione Riproduzione alzano o abbassano la tonalità di un semitono alla volta (da −6 a +6), senza cambiare la velocità — utile per adattare una base a una voce diversa. "Reset" riporta tutto alla tonalità originale. Il cambiamento si applica solo mentre ascolti quella traccia in quella sessione: riselezionando la traccia o cambiandone un'altra, si riparte sempre dalla tonalità originale.</p>
-          <p><strong>Non disponibile per le tracce da YouTube:</strong> il video incorporato non permette l'accesso diretto all'audio necessario per cambiarne la tonalità — è un limite di come YouTube espone i propri video, non qualcosa che l'app possa aggirare.</p>
         </div>
       </details>
 
@@ -1025,7 +994,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261219213204 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220114933 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -1222,7 +1191,6 @@ el('btn-add-project').addEventListener('click', ()=>{
   if(ytPlayer && ytPlayer.stopVideo){ try{ ytPlayer.stopVideo(); }catch(err){} }
   resetLoopPending();
   stopActiveLoop();
-  resetPitchControl();
   saveConfig();
   renderProjectSelect();
   renderTrackSelect();
@@ -1238,7 +1206,6 @@ el('project-select').addEventListener('change', (e)=>{
   if(ytPlayer && ytPlayer.stopVideo){ try{ ytPlayer.stopVideo(); }catch(err){} }
   resetLoopPending();
   stopActiveLoop();
-  resetPitchControl();
   renderProjectSelect();
   renderTrackSelect();
   el('player-section').classList.add('hidden');
@@ -1290,7 +1257,6 @@ el('btn-delete-project').addEventListener('click', async ()=>{
   if(ytPlayer && ytPlayer.stopVideo){ try{ ytPlayer.stopVideo(); }catch(err){} }
   resetLoopPending();
   stopActiveLoop();
-  resetPitchControl();
   saveConfig();
   renderProjectSelect();
   renderTrackSelect();
@@ -1672,18 +1638,40 @@ function getDriveItems(){
   return items;
 }
 
-function renderDriveList(){
+// Richiede a Drive dimensione e data di ogni file, una chiamata per file
+// (l'API Drive non permette di chiederle tutte insieme in una sola richiesta).
+async function fetchDriveItemsMeta(items){
+  await Promise.all(items.map(async (it)=>{
+    try{
+      const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + it.driveFileId + '?fields=size,modifiedTime');
+      if(res.ok){
+        const meta = await res.json();
+        it.size = meta.size ? parseInt(meta.size, 10) : null;
+        it.modifiedTime = meta.modifiedTime || null;
+      }
+    }catch(e){ /* se una singola traccia non risponde, mostriamo comunque le altre */ }
+  }));
+  return items;
+}
+
+async function renderDriveList(){
   const list = el('drive-list');
   const empty = el('drive-empty');
   const summary = el('drive-usage-summary');
   list.innerHTML = '';
+  summary.textContent = 'Caricamento…';
   const items = getDriveItems();
-  summary.textContent = items.length + (items.length === 1 ? ' traccia caricata su Drive.' : ' tracce caricate su Drive.');
   if(items.length === 0){
+    summary.textContent = '';
     empty.classList.remove('hidden');
     return;
   }
   empty.classList.add('hidden');
+  await fetchDriveItemsMeta(items);
+
+  const totalBytes = items.reduce((s,it)=> s + (it.size || 0), 0);
+  summary.textContent = formatMb(totalBytes) + ' occupati su Drive (' + items.length + (items.length === 1 ? ' traccia)' : ' tracce)');
+
   items.sort((a,b)=> a.name.localeCompare(b.name, 'it', {sensitivity:'base'}));
   items.forEach(it=>{
     const li = document.createElement('li');
@@ -1695,7 +1683,10 @@ function renderDriveList(){
     nameEl.textContent = it.name + (it.projectName ? '  (' + it.projectName + ')' : '');
     const metaEl = document.createElement('div');
     metaEl.className = 'memory-item-meta';
-    metaEl.textContent = it.fileName || 'Su Google Drive';
+    const sizeText = it.size != null ? Math.round(it.size/1024) + ' KB' : '';
+    const dateText = it.modifiedTime ? new Date(it.modifiedTime).toLocaleDateString('it-IT') : '';
+    const parts = [it.fileName, sizeText, dateText].filter(Boolean);
+    metaEl.textContent = parts.length ? parts.join(' — ') : 'Su Google Drive';
     info.appendChild(nameEl);
     info.appendChild(metaEl);
 
@@ -1988,7 +1979,6 @@ el('btn-delete-track').addEventListener('click', async ()=>{
   currentTrackId = null;
   resetLoopPending();
   stopActiveLoop();
-  resetPitchControl();
   saveConfig();
   renderTrackSelect();
   el('player-section').classList.add('hidden');
@@ -2029,13 +2019,12 @@ function updateDriveUploadButton(track){
 let playerReady = false;
 function setAddMarkerEnabled(enabled){
   playerReady = enabled;
-  const ids = ['btn-add-marker', 'btn-seek-back5', 'btn-seek-back1', 'btn-seek-fwd1', 'btn-seek-fwd5', 'btn-goto-time', 'goto-time-input', 'btn-loop-start', 'btn-pitch-down', 'btn-pitch-up', 'btn-pitch-reset'];
+  const ids = ['btn-add-marker', 'btn-seek-back5', 'btn-seek-back1', 'btn-seek-fwd1', 'btn-seek-fwd5', 'btn-goto-time', 'goto-time-input', 'btn-loop-start'];
   ids.forEach(id => { el(id).disabled = !enabled; });
   document.querySelectorAll('.play-btn').forEach(btn => { btn.disabled = !enabled; });
   if(!enabled){
     resetLoopPending();
     stopActiveLoop();
-    resetPitchControl();
   }
 }
 
@@ -2053,14 +2042,12 @@ async function loadTrackIntoPlayer(track, directFile){
   setAddMarkerEnabled(false);
   resetLoopPending();
   stopActiveLoop();
-  resetPitchControl();
   renderMarkers();
   renderLoops();
 
   if(track.type === 'youtube'){
     el('audio-player-box').classList.add('hidden');
     el('yt-player-box').classList.remove('hidden');
-    el('pitch-control-row').classList.add('hidden');
     updateKeepCurrentButton(track);
     updateDriveUploadButton(track);
     loadYoutube(track.youtubeId);
@@ -2070,7 +2057,6 @@ async function loadTrackIntoPlayer(track, directFile){
 
   el('yt-player-box').classList.add('hidden');
   el('audio-player-box').classList.remove('hidden');
-  el('pitch-control-row').classList.remove('hidden');
   const audio = el('audio-player');
   const project = getCurrentProject();
 
@@ -2257,178 +2243,9 @@ function loadYoutube(videoId){
 }
 
 // ---------- Time readout ----------
-// ---------- Cambio tonalità (solo tracce da file/Drive, non YouTube) ----------
-// Funzionalità sperimentale: usa la Web Audio API tramite una libreria esterna
-// (SoundTouchJS) per alzare/abbassare la tonalità senza cambiare la velocità.
-// Se la libreria non si carica o qualcosa va storto, l'app torna semplicemente
-// alla riproduzione normale, senza bloccare nient'altro.
-let pitchSemitones = 0;
-let pitchEngineActive = false;
-let pitchAudioCtx = null;
-let pitchShifterInstance = null;
-let pitchGainNode = null;
-let pitchSourceBuffer = null;
-let pitchCurrentTimeCache = 0;
-let pitchShifterCtorPromise = null;
-
-function getPitchRatio(semitones){
-  return Math.pow(2, semitones / 12);
-}
-
-function loadPitchShifterCtor(){
-  if(pitchShifterCtorPromise) return pitchShifterCtorPromise;
-  const candidates = [
-    'https://cdn.jsdelivr.net/npm/@soundtouchjs/core@1.0.10/dist/PitchShifter.js/+esm',
-    'https://cdn.jsdelivr.net/npm/soundtouchjs@0.2.1/+esm',
-    'https://cdn.jsdelivr.net/npm/soundtouchjs@0.3.0/+esm'
-  ];
-  pitchShifterCtorPromise = (async ()=>{
-    for(const url of candidates){
-      try{
-        const mod = await import(url);
-        const Ctor = mod.PitchShifter || mod.default;
-        if(Ctor) return Ctor;
-      }catch(e){ /* prova la fonte successiva */ }
-    }
-    return null;
-  })();
-  return pitchShifterCtorPromise;
-}
-
-function teardownPitchEngine(){
-  try{ if(pitchShifterInstance) pitchShifterInstance.disconnect(); }catch(e){}
-  try{ if(pitchGainNode) pitchGainNode.disconnect(); }catch(e){}
-  try{ if(pitchAudioCtx) pitchAudioCtx.close(); }catch(e){}
-  pitchShifterInstance = null;
-  pitchGainNode = null;
-  pitchAudioCtx = null;
-  pitchSourceBuffer = null;
-  pitchEngineActive = false;
-}
-
-function resumePitchEngine(){
-  if(!pitchShifterInstance || !pitchGainNode) return;
-  try{ pitchShifterInstance.connect(pitchGainNode); }catch(e){}
-}
-
-function pausePitchEngine(){
-  if(!pitchShifterInstance) return;
-  try{ pitchShifterInstance.disconnect(); }catch(e){}
-}
-
-async function enablePitchShift(semitones){
-  const track = getCurrentTrack();
-  if(!track || track.type === 'youtube' || !currentPlayableBlob) return false;
-
-  const Ctor = await loadPitchShifterCtor();
-  if(!Ctor){
-    showToast('Il cambio di tonalità non è disponibile in questo browser al momento.');
-    return false;
-  }
-
-  const audio = el('audio-player');
-  const wasPlaying = !audio.paused;
-  const resumeAt = getCurrentTime();
-
-  try{
-    teardownPitchEngine();
-    audio.pause();
-
-    pitchAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const arrayBuffer = await currentPlayableBlob.arrayBuffer();
-    const audioBuffer = await pitchAudioCtx.decodeAudioData(arrayBuffer);
-    pitchSourceBuffer = audioBuffer;
-
-    pitchShifterInstance = new Ctor(pitchAudioCtx, audioBuffer, 1024);
-    pitchShifterInstance.tempo = 1;
-    pitchShifterInstance.pitch = getPitchRatio(semitones);
-    pitchShifterInstance.on('play', (detail)=>{ pitchCurrentTimeCache = detail.timePlayed; });
-
-    pitchGainNode = pitchAudioCtx.createGain();
-    pitchGainNode.connect(pitchAudioCtx.destination);
-
-    if(pitchAudioCtx.state === 'suspended'){ try{ await pitchAudioCtx.resume(); }catch(e){} }
-
-    pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, resumeAt / audioBuffer.duration));
-    pitchCurrentTimeCache = resumeAt;
-    pitchEngineActive = true;
-
-    if(wasPlaying){ resumePitchEngine(); } else { pausePitchEngine(); }
-    return true;
-  }catch(e){
-    teardownPitchEngine();
-    showToast('Non è stato possibile applicare il cambio di tonalità a questo file.');
-    return false;
-  }
-}
-
-async function disablePitchShift(){
-  const audio = el('audio-player');
-  const resumeAt = pitchCurrentTimeCache;
-  const wasActive = pitchEngineActive;
-  teardownPitchEngine();
-  if(wasActive){
-    audio.currentTime = resumeAt;
-    audio.play().catch(()=>{});
-  }
-}
-
-async function applyPitchSemitones(){
-  const track = getCurrentTrack();
-  if(!track || track.type === 'youtube') return;
-  if(pitchSemitones === 0){
-    if(pitchEngineActive) await disablePitchShift();
-    return;
-  }
-  if(pitchEngineActive && pitchShifterInstance){
-    try{
-      pitchShifterInstance.pitch = getPitchRatio(pitchSemitones);
-      return;
-    }catch(e){ /* se fallisce, si ricostruisce il motore da zero qui sotto */ }
-  }
-  await enablePitchShift(pitchSemitones);
-}
-
-function updatePitchLabel(){
-  const number = pitchSemitones === 0 ? '0' : (pitchSemitones > 0 ? '+' + pitchSemitones : String(pitchSemitones));
-  el('pitch-value').textContent = number + ' semitoni';
-}
-
-function resetPitchControl(){
-  teardownPitchEngine();
-  pitchSemitones = 0;
-  updatePitchLabel();
-}
-
-el('btn-pitch-down').addEventListener('click', async ()=>{
-  const track = getCurrentTrack();
-  if(!track || track.type === 'youtube') return;
-  const newVal = Math.max(-6, pitchSemitones - 1);
-  if(newVal === pitchSemitones) return;
-  pitchSemitones = newVal;
-  updatePitchLabel();
-  await applyPitchSemitones();
-});
-el('btn-pitch-up').addEventListener('click', async ()=>{
-  const track = getCurrentTrack();
-  if(!track || track.type === 'youtube') return;
-  const newVal = Math.min(6, pitchSemitones + 1);
-  if(newVal === pitchSemitones) return;
-  pitchSemitones = newVal;
-  updatePitchLabel();
-  await applyPitchSemitones();
-});
-el('btn-pitch-reset').addEventListener('click', async ()=>{
-  if(pitchSemitones === 0) return;
-  pitchSemitones = 0;
-  updatePitchLabel();
-  await applyPitchSemitones();
-});
-
 function getCurrentTime(){
   const track = getCurrentTrack();
   if(!track) return 0;
-  if(pitchEngineActive) return pitchCurrentTimeCache;
   if(track.type === 'youtube'){
     return (ytPlayer && ytPlayer.getCurrentTime) ? ytPlayer.getCurrentTime() : 0;
   }
@@ -2437,15 +2254,6 @@ function getCurrentTime(){
 function seekTo(time){
   const track = getCurrentTrack();
   if(!track) return;
-  if(pitchEngineActive && pitchSourceBuffer){
-    try{
-      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, time / pitchSourceBuffer.duration));
-      pitchCurrentTimeCache = time;
-      resumePitchEngine();
-      el('time-readout').textContent = fmtTime(time);
-    }catch(e){ /* non blocca la riproduzione normale */ }
-    return;
-  }
   if(track.type === 'youtube'){
     if(ytPlayer && ytPlayer.seekTo){ ytPlayer.seekTo(time, true); ytPlayer.playVideo(); }
   } else {
@@ -2458,14 +2266,6 @@ function setCurrentTime(time){
   const track = getCurrentTrack();
   if(!track) return;
   time = Math.max(0, time);
-  if(pitchEngineActive && pitchSourceBuffer){
-    try{
-      pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, time / pitchSourceBuffer.duration));
-      pitchCurrentTimeCache = time;
-    }catch(e){ /* ignora */ }
-    el('time-readout').textContent = fmtTime(time);
-    return;
-  }
   if(track.type === 'youtube'){
     if(ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(time, true);
   } else {
