@@ -914,7 +914,7 @@
       <details class="faq-item">
         <summary>Accesso con Google</summary>
         <div class="faq-content">
-          <p>Il pulsante "Accedi con Google" nell'intestazione collega l'app al tuo account Google. Da quel momento, ogni file audio che carichi viene salvato automaticamente anche in una cartella "VocalCue" dedicata nel tuo Drive personale, insieme a una copia della tua configurazione (progetti, tracce, marcatori, loop). Il vantaggio: aprendo l'app da un altro dispositivo e accedendo con lo stesso account, ritrovi tutto da solo — niente più riselezione manuale dei file.</p>
+          <p>Il pulsante "Accedi con Google" nell'intestazione collega l'app al tuo account Google. Da quel momento, ogni file audio che carichi viene salvato automaticamente anche in una cartella "VocalCue" dedicata nel tuo Drive personale, insieme a una copia della tua configurazione (progetti, tracce, marcatori, loop). Il vantaggio: aprendo l'app da un altro dispositivo e accedendo con lo stesso account, ritrovi tutto da solo — niente più riselezione manuale dei file. L'accesso resta attivo anche chiudendo e riaprendo l'app in un secondo momento, senza dover rifare il login ogni volta.</p>
           <p>Se avevi già caricato delle tracce <strong>prima</strong> di accedere con Google, queste non vengono spostate automaticamente su Drive. Per farlo: seleziona quella traccia, e sotto il player comparirà il link "Carica questa traccia su Drive" — toccalo per caricarla a posteriori.</p>
           <p>L'app può creare e leggere solo i file che crea lei stessa nel tuo Drive (non l'intero Drive): è la stessa logica di permesso limitato usata da molte altre app. Se non accedi, o se Drive non risponde per qualche motivo, l'app continua a funzionare esattamente come prima, in locale su questo dispositivo.</p>
         </div>
@@ -1090,7 +1090,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220171812 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220173930 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -1106,6 +1106,8 @@ const GOOGLE_CLIENT_ID = '834831244778-as2onvnd5stqdg1jsf19h5d9vjbd3vfe.apps.goo
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
 const DRIVE_FOLDER_NAME = 'VocalCue (TEST)';
 const DRIVE_CONFIG_FILE_NAME = 'vocalcue-config.json';
+const GOOGLE_AUTH_SERVER = 'https://vocalcue-two.vercel.app';
+const GOOGLE_REFRESH_KEY = 'vocalcue_google_refresh_test';
 
 const CONFIG_KEY = 'vocalcue_config_v2_test';
 const MAX_BROWSER_STORAGE_BYTES = 250 * 1024 * 1024;
@@ -2784,23 +2786,26 @@ el('btn-export').addEventListener('click', ()=>{
 });
 
 // ---------- Google Drive: accesso e sincronizzazione ----------
-let googleTokenClient = null;
+let googleCodeClient = null;
 let googleAccessToken = null; // solo in memoria, mai salvato su disco
+let googleRefreshToken = null; // salvato su disco: permette di restare connessi tra una sessione e l'altra
 let driveFolderId = null;
 let driveConfigFileId = null;
 
 function initGoogleAuthWhenReady(){
   if(window.google && google.accounts && google.accounts.oauth2){
-    googleTokenClient = google.accounts.oauth2.initTokenClient({
+    googleCodeClient = google.accounts.oauth2.initCodeClient({
       client_id: GOOGLE_CLIENT_ID,
       scope: GOOGLE_DRIVE_SCOPE,
-      callback: (response)=>{
-        if(response.error){
+      ux_mode: 'popup',
+      access_type: 'offline',
+      prompt: 'consent',
+      callback: async (response)=>{
+        if(!response || !response.code){
           showToast('Accesso con Google non riuscito.');
           return;
         }
-        googleAccessToken = response.access_token;
-        onGoogleSignedIn();
+        await exchangeCodeForTokens(response.code);
       }
     });
     el('btn-google-signin').disabled = false;
@@ -2809,9 +2814,71 @@ function initGoogleAuthWhenReady(){
   }
 }
 
+// Scambia il codice di autorizzazione (ottenuto una tantum al login) con un token di
+// accesso e un token di aggiornamento, tramite il nostro server di supporto — l'unico
+// punto che conosce la password segreta dell'app, mai esposta al browser.
+async function exchangeCodeForTokens(code){
+  try{
+    const res = await fetch(GOOGLE_AUTH_SERVER + '/api/google-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+    const data = await res.json();
+    if(!res.ok || !data.access_token){
+      showToast('Accesso con Google non riuscito.');
+      return;
+    }
+    googleAccessToken = data.access_token;
+    if(data.refresh_token){
+      googleRefreshToken = data.refresh_token;
+      localStorage.setItem(GOOGLE_REFRESH_KEY, data.refresh_token);
+    }
+    await onGoogleSignedIn();
+  }catch(e){
+    showToast('Accesso con Google non riuscito: il server di supporto non risponde al momento.');
+  }
+}
+
+// Chiede un nuovo token di accesso al server di supporto, usando il token di
+// aggiornamento salvato — senza mai mostrare un popup. Usato sia all'avvio
+// dell'app (per restare connessi in automatico) sia quando un token scade.
+async function refreshAccessTokenFromServer(){
+  if(!googleRefreshToken) return false;
+  try{
+    const res = await fetch(GOOGLE_AUTH_SERVER + '/api/google-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: googleRefreshToken })
+    });
+    const data = await res.json();
+    if(!res.ok || !data.access_token) return false;
+    googleAccessToken = data.access_token;
+    return true;
+  }catch(e){ return false; }
+}
+
+// Alla primissima inizializzazione della pagina: se troviamo un token di aggiornamento
+// salvato da una visita precedente, proviamo a riconnetterci da soli, senza che l'utente
+// debba rifare nulla. Se il server non risponde o il token non è più valido, si ricade
+// semplicemente sul pulsante "Accedi con Google" di sempre.
+async function tryAutoSignInFromStoredRefreshToken(){
+  const stored = localStorage.getItem(GOOGLE_REFRESH_KEY);
+  if(!stored) return;
+  googleRefreshToken = stored;
+  const ok = await refreshAccessTokenFromServer();
+  if(ok){
+    await onGoogleSignedIn();
+  } else {
+    localStorage.removeItem(GOOGLE_REFRESH_KEY);
+    googleRefreshToken = null;
+  }
+}
+tryAutoSignInFromStoredRefreshToken();
+
 el('btn-google-signin').addEventListener('click', ()=>{
-  if(!googleTokenClient){ showToast('Attendi un istante, il login con Google si sta preparando.'); return; }
-  googleTokenClient.requestAccessToken({ prompt: 'consent' });
+  if(!googleCodeClient){ showToast('Attendi un istante, il login con Google si sta preparando.'); return; }
+  googleCodeClient.requestCode();
 });
 
 el('google-account-chip').addEventListener('click', ()=>{
@@ -2820,6 +2887,8 @@ el('google-account-chip').addEventListener('click', ()=>{
     google.accounts.oauth2.revoke(googleAccessToken, ()=>{});
   }
   googleAccessToken = null;
+  googleRefreshToken = null;
+  localStorage.removeItem(GOOGLE_REFRESH_KEY);
   driveFolderId = null;
   driveConfigFileId = null;
   el('google-account-chip').classList.add('hidden');
@@ -2856,22 +2925,16 @@ async function onGoogleSignedIn(){
   }catch(e){ /* la sincronizzazione con Drive è un potenziamento opzionale, non blocca l'uso dell'app */ }
 }
 
-// Richiede un nuovo token in modo silenzioso (senza mostrare popup, se la sessione Google
-// è ancora valida), usato quando una chiamata a Drive risponde "non autorizzato".
-function silentGoogleReauth(){
-  return new Promise((resolve)=>{
-    if(!googleTokenClient){ resolve(false); return; }
-    const prevCallback = googleTokenClient.callback;
-    googleTokenClient.callback = (response)=>{
-      googleTokenClient.callback = prevCallback;
-      if(response.error){ resolve(false); return; }
-      googleAccessToken = response.access_token;
-      resolve(true);
-    };
-    try{
-      googleTokenClient.requestAccessToken({ prompt: '' });
-    }catch(e){ resolve(false); }
-  });
+// Chiamata quando una richiesta a Drive risponde "non autorizzato": prova prima a
+// rinnovare tramite il server (funziona anche a distanza di giorni); se il server
+// non risponde o non abbiamo un token di aggiornamento salvato, ricade sul vecchio
+// comportamento (richiede un nuovo login, valido solo per questa sessione).
+async function silentGoogleReauth(){
+  if(googleRefreshToken){
+    const ok = await refreshAccessTokenFromServer();
+    if(ok) return true;
+  }
+  return false;
 }
 
 async function driveApiFetch(url, options){
