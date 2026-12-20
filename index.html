@@ -1002,7 +1002,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220133703</p>
+  <p class="version-tag">Versione: 1.1.20261220140747</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2057,6 +2057,7 @@ async function loadTrackIntoPlayer(track, directFile){
     el('audio-player-box').classList.add('hidden');
     el('yt-player-box').classList.remove('hidden');
     updateKeepCurrentButton(track);
+    setButtonLoading(el('btn-upload-current-to-drive'), false);
     updateDriveUploadButton(track);
     loadYoutube(track.youtubeId);
     setAddMarkerEnabled(true);
@@ -2086,6 +2087,7 @@ async function loadTrackIntoPlayer(track, directFile){
   if(!fileToPlay){
     promptManualFile(track);
     updateKeepCurrentButton(track);
+    setButtonLoading(el('btn-upload-current-to-drive'), false);
     updateDriveUploadButton(track);
     return;
   }
@@ -2095,6 +2097,7 @@ async function loadTrackIntoPlayer(track, directFile){
   audio.src = currentObjectUrl;
   currentPlayableBlob = fileToPlay;
   updateKeepCurrentButton(track);
+  setButtonLoading(el('btn-upload-current-to-drive'), false);
   updateDriveUploadButton(track);
   setAddMarkerEnabled(true);
 
@@ -2198,8 +2201,8 @@ el('btn-keep-current-in-browser').addEventListener('click', async ()=>{
     }
   } finally {
     setButtonLoading(btn, false);
-    updateKeepCurrentButton(track);
-    updateDriveUploadButton(track);
+    updateKeepCurrentButton(getCurrentTrack());
+    updateDriveUploadButton(getCurrentTrack());
   }
 });
 
@@ -2221,7 +2224,7 @@ el('btn-upload-current-to-drive').addEventListener('click', async ()=>{
     showToast('Non è stato possibile caricare il file su Drive. Riprova più tardi.');
   } finally {
     setButtonLoading(btn, false);
-    updateDriveUploadButton(track);
+    updateDriveUploadButton(getCurrentTrack());
   }
 });
 
