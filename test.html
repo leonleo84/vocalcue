@@ -1090,7 +1090,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220171151 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220171812 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2505,6 +2505,13 @@ function resetPitchControl(){
   updatePitchLabel();
 }
 
+function setPitchButtonsBusy(busy){
+  const disabled = busy || !playerReady;
+  el('btn-pitch-down').disabled = disabled;
+  el('btn-pitch-up').disabled = disabled;
+  el('btn-pitch-reset').disabled = disabled;
+}
+
 el('btn-pitch-down').addEventListener('click', async ()=>{
   const track = getCurrentTrack();
   if(!track || track.type === 'youtube') return;
@@ -2512,7 +2519,8 @@ el('btn-pitch-down').addEventListener('click', async ()=>{
   if(newVal === pitchSemitones) return;
   pitchSemitones = newVal;
   updatePitchLabel();
-  await applyPitchSemitones();
+  setPitchButtonsBusy(true);
+  try{ await applyPitchSemitones(); } finally { setPitchButtonsBusy(false); }
 });
 el('btn-pitch-up').addEventListener('click', async ()=>{
   const track = getCurrentTrack();
@@ -2521,13 +2529,15 @@ el('btn-pitch-up').addEventListener('click', async ()=>{
   if(newVal === pitchSemitones) return;
   pitchSemitones = newVal;
   updatePitchLabel();
-  await applyPitchSemitones();
+  setPitchButtonsBusy(true);
+  try{ await applyPitchSemitones(); } finally { setPitchButtonsBusy(false); }
 });
 el('btn-pitch-reset').addEventListener('click', async ()=>{
   if(pitchSemitones === 0) return;
   pitchSemitones = 0;
   updatePitchLabel();
-  await applyPitchSemitones();
+  setPitchButtonsBusy(true);
+  try{ await applyPitchSemitones(); } finally { setPitchButtonsBusy(false); }
 });
 
 // ---------- Time readout ----------
