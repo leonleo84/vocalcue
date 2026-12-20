@@ -1090,7 +1090,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220165325 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220170217 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2368,6 +2368,7 @@ let pitchGainNode = null;
 let pitchSourceBuffer = null;
 let pitchCurrentTimeCache = 0;
 let pitchShifterCtorPromise = null;
+let pitchIsPlaying = false;
 
 function getPitchRatio(semitones){
   return Math.pow(2, semitones / 12);
@@ -2402,16 +2403,18 @@ function teardownPitchEngine(){
   pitchAudioCtx = null;
   pitchSourceBuffer = null;
   pitchEngineActive = false;
+  pitchIsPlaying = false;
 }
 
 function resumePitchEngine(){
   if(!pitchShifterInstance || !pitchGainNode) return;
-  try{ pitchShifterInstance.connect(pitchGainNode); }catch(e){}
+  try{ pitchShifterInstance.connect(pitchGainNode); pitchIsPlaying = true; }catch(e){}
 }
 
 function pausePitchEngine(){
   if(!pitchShifterInstance) return;
   try{ pitchShifterInstance.disconnect(); }catch(e){}
+  pitchIsPlaying = false;
 }
 
 async function enablePitchShift(semitones){
@@ -2582,7 +2585,7 @@ function engineGetDuration(){
 }
 
 function engineIsPlaying(){
-  if(pitchEngineActive) return !!(pitchGainNode && pitchShifterInstance);
+  if(pitchEngineActive) return pitchIsPlaying;
   return !el('audio-player').paused;
 }
 
