@@ -941,6 +941,14 @@
     <div class="inst-body">
       <ul class="release-list">
         <li>
+          <div class="release-date">20 dicembre 2026</div>
+          <ul class="release-items">
+            <li>Possibilità di accedere con il proprio account Google: i file audio caricati e la configurazione (progetti, tracce, marcatori, loop) vengono salvati automaticamente anche su Google Drive, per ritrovarli su altri dispositivi senza riselezionarli manualmente.</li>
+            <li>Nuova sezione "Memoria Google Drive" nel menu, con dimensione, data e spazio totale occupato per ogni traccia caricata su Drive.</li>
+            <li>Possibilità di caricare su Drive anche tracce aggiunte prima di aver effettuato l'accesso.</li>
+          </ul>
+        </li>
+        <li>
           <div class="release-date">22 novembre 2026</div>
           <ul class="release-items">
             <li>Aggiunta la funzionalità Loop: puoi segnare un inizio e una fine che si ripetono automaticamente in continuo.</li>
@@ -994,7 +1002,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220114933 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220140747 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2049,6 +2057,7 @@ async function loadTrackIntoPlayer(track, directFile){
     el('audio-player-box').classList.add('hidden');
     el('yt-player-box').classList.remove('hidden');
     updateKeepCurrentButton(track);
+    setButtonLoading(el('btn-upload-current-to-drive'), false);
     updateDriveUploadButton(track);
     loadYoutube(track.youtubeId);
     setAddMarkerEnabled(true);
@@ -2078,6 +2087,7 @@ async function loadTrackIntoPlayer(track, directFile){
   if(!fileToPlay){
     promptManualFile(track);
     updateKeepCurrentButton(track);
+    setButtonLoading(el('btn-upload-current-to-drive'), false);
     updateDriveUploadButton(track);
     return;
   }
@@ -2087,6 +2097,7 @@ async function loadTrackIntoPlayer(track, directFile){
   audio.src = currentObjectUrl;
   currentPlayableBlob = fileToPlay;
   updateKeepCurrentButton(track);
+  setButtonLoading(el('btn-upload-current-to-drive'), false);
   updateDriveUploadButton(track);
   setAddMarkerEnabled(true);
 
@@ -2190,8 +2201,8 @@ el('btn-keep-current-in-browser').addEventListener('click', async ()=>{
     }
   } finally {
     setButtonLoading(btn, false);
-    updateKeepCurrentButton(track);
-    updateDriveUploadButton(track);
+    updateKeepCurrentButton(getCurrentTrack());
+    updateDriveUploadButton(getCurrentTrack());
   }
 });
 
@@ -2213,7 +2224,7 @@ el('btn-upload-current-to-drive').addEventListener('click', async ()=>{
     showToast('Non è stato possibile caricare il file su Drive. Riprova più tardi.');
   } finally {
     setButtonLoading(btn, false);
-    updateDriveUploadButton(track);
+    updateDriveUploadButton(getCurrentTrack());
   }
 });
 
