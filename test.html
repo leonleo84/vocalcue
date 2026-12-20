@@ -1090,7 +1090,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220170217 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220171151 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2453,8 +2453,11 @@ async function enablePitchShift(semitones){
     pitchShifterInstance.percentagePlayed = Math.max(0, Math.min(1, resumeAt / audioBuffer.duration));
     pitchCurrentTimeCache = resumeAt;
     pitchEngineActive = true;
+    pitchIsPlaying = false;
 
-    if(wasPlaying){ resumePitchEngine(); } else { pausePitchEngine(); }
+    // Colleghiamo il nodo solo se stava davvero suonando: non c'è bisogno di
+    // scollegare qualcosa che non è mai stato collegato in primo luogo.
+    if(wasPlaying){ resumePitchEngine(); }
     return true;
   }catch(e){
     teardownPitchEngine();
@@ -2467,10 +2470,11 @@ async function disablePitchShift(){
   const audio = el('audio-player');
   const resumeAt = pitchCurrentTimeCache;
   const wasActive = pitchEngineActive;
+  const wasPlaying = pitchIsPlaying;
   teardownPitchEngine();
   if(wasActive){
     audio.currentTime = resumeAt;
-    audio.play().catch(()=>{});
+    if(wasPlaying) audio.play().catch(()=>{});
   }
 }
 
