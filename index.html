@@ -78,10 +78,52 @@
   header{
     display:flex;
     align-items:center;
+    justify-content: space-between;
     gap: 12px;
     margin-bottom:22px;
     border-bottom:1px solid var(--line);
     padding-bottom:16px;
+  }
+  .header-left{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .header-right{
+    display:flex;
+    align-items:center;
+    flex-shrink: 0;
+  }
+  .google-signin-btn{
+    font-size: 0.78rem;
+    padding: 0 12px;
+    height: 32px;
+    white-space: nowrap;
+  }
+  .google-account-chip{
+    display:flex;
+    align-items:center;
+    gap: 7px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 12px 0 4px;
+    height: 32px;
+    color: var(--text);
+    font-size: 0.78rem;
+    max-width: 140px;
+  }
+  .google-account-avatar{
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  #google-account-name{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .header-menu-btn{
     background: none;
@@ -477,6 +519,9 @@
     margin-top: -6px;
     margin-bottom: 0;
   }
+  #drive-upload-row{
+    margin-top: 2px;
+  }
   .keep-current-link{
     background: none;
     border: none;
@@ -603,15 +648,25 @@
   gtag('js', new Date());
   gtag('config', 'G-XNHG54LV40');
 </script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <button id="menu-toggle" class="header-menu-btn" aria-label="Apri menu" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
-    </button>
-    <div class="brand">Vocal<span>Cue</span></div>
+    <div class="header-left">
+      <button id="menu-toggle" class="header-menu-btn" aria-label="Apri menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+      </button>
+      <div class="brand">Vocal<span>Cue</span></div>
+    </div>
+    <div class="header-right">
+      <button id="btn-google-signin" class="google-signin-btn" disabled>Accedi con Google</button>
+      <button id="google-account-chip" class="google-account-chip hidden" title="Clicca per disconnetterti">
+        <img id="google-account-avatar" class="google-account-avatar hidden" alt="">
+        <span id="google-account-name">Account</span>
+      </button>
+    </div>
   </header>
 
   <div id="menu-overlay" class="menu-overlay"></div>
@@ -626,6 +681,7 @@
     <button class="menu-item" id="tab-info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg><span>Informazioni</span></button>
     <button class="menu-item" id="tab-instructions"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg><span>Istruzioni</span></button>
     <button class="menu-item" id="tab-memory"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="18" x2="15" y2="18"/></svg><span>Memoria dispositivo</span></button>
+    <button class="menu-item hidden" id="tab-drive"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12"/><path d="M12 3l7 12H5L12 3Z"/></svg><span>Memoria Google Drive</span></button>
     <button class="menu-item" id="tab-config"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg><span>Configurazione</span></button>
     <button class="menu-item" id="tab-release"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M5 10l7-4 7 4-7 4-7-4Z"/><path d="M5 10v8l7 4 7-4v-8"/></svg><span>Note di rilascio</span></button>
   </div>
@@ -711,6 +767,9 @@
     <div class="keep-current-row hidden" id="keep-current-row">
       <button class="keep-current-link" id="btn-keep-current-in-browser">Mantieni in memoria su questo dispositivo</button>
     </div>
+    <div class="keep-current-row hidden" id="drive-upload-row">
+      <button class="keep-current-link" id="btn-upload-current-to-drive">Carica questa traccia su Drive</button>
+    </div>
   </section>
 
   <section id="markers-section" class="hidden">
@@ -773,6 +832,15 @@
       </details>
 
       <details class="faq-item">
+        <summary>Accesso con Google</summary>
+        <div class="faq-content">
+          <p>Il pulsante "Accedi con Google" nell'intestazione collega l'app al tuo account Google. Da quel momento, ogni file audio che carichi viene salvato automaticamente anche in una cartella "VocalCue" dedicata nel tuo Drive personale, insieme a una copia della tua configurazione (progetti, tracce, marcatori, loop). Il vantaggio: aprendo l'app da un altro dispositivo e accedendo con lo stesso account, ritrovi tutto da solo — niente più riselezione manuale dei file.</p>
+          <p>Se avevi già caricato delle tracce <strong>prima</strong> di accedere con Google, queste non vengono spostate automaticamente su Drive. Per farlo: seleziona quella traccia, e sotto il player comparirà il link "Carica questa traccia su Drive" — toccalo per caricarla a posteriori.</p>
+          <p>L'app può creare e leggere solo i file che crea lei stessa nel tuo Drive (non l'intero Drive): è la stessa logica di permesso limitato usata da molte altre app. Se non accedi, o se Drive non risponde per qualche motivo, l'app continua a funzionare esattamente come prima, in locale su questo dispositivo.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
         <summary>Progetti</summary>
         <div class="faq-content">
           <p>Un progetto raccoglie le canzoni di un corso, una classe o un musical specifico (es. "Musical classe A", "Coro del giovedì"). Crea un progetto, poi aggiungi al suo interno tutte le tracce che ti servono per quel gruppo. Puoi passare da un progetto all'altro dal menu in qualsiasi momento.</p>
@@ -781,9 +849,10 @@
       </details>
 
       <details class="faq-item">
-        <summary>La cartella VocalCue</summary>
+        <summary>La cartella VocalCue (se non usi l'accesso Google)</summary>
         <div class="faq-content">
-          <p>Non è un requisito tecnico dell'app — puoi tenere i file audio ovunque preferisci — ma ti consigliamo di creare un'unica cartella dedicata, chiamata ad esempio <code>VocalCue</code>, sul tuo dispositivo (o dentro Google Drive, se vuoi tenerla sincronizzata tra più dispositivi). Avere tutti i file in un solo posto rende molto più veloce ritrovarli ogni volta che l'app te li richiede, invece di doverli cercare tra cartelle diverse.</p>
+          <p>Se accedi con il tuo account Google (vedi la voce "Accesso con Google" più sopra), questa sezione non ti riguarda: l'app salva e ritrova da sola i file audio nella cartella "VocalCue" che crea nel tuo Drive, senza bisogno di organizzare nulla a mano. Quanto segue vale per chi preferisce non usare l'accesso Google, o come soluzione di ripiego nei rari casi in cui Drive non risponda.</p>
+          <p>Non è un requisito tecnico dell'app — puoi tenere i file audio ovunque preferisci — ma ti consigliamo di creare un'unica cartella dedicata sul tuo dispositivo, chiamata ad esempio <code>VocalCue</code>. Avere tutti i file in un solo posto rende molto più veloce ritrovarli ogni volta che l'app te li richiede, invece di doverli cercare tra cartelle diverse.</p>
           <p>Su qualsiasi piattaforma — computer, Android o iPhone — il funzionamento è lo stesso: copia prima il file audio nella cartella VocalCue, poi selezionalo dall'app quando richiesto. Il nome del file atteso è sempre indicato accanto al nome della traccia nel menu a tendina, così sai sempre quale cercare. Come controllo aggiuntivo, l'app ricorda la dimensione e la durata del file usato per creare i marcatori: se un giorno selezioni un file che sembra diverso, ti chiederà conferma esplicita prima di usarlo, dandoti la possibilità di sceglierne un altro.</p>
           <p><strong>Selezionare un file da Google Drive su iPhone:</strong> se Drive non compare nella schermata di selezione, apri l'app File di iOS, tocca "Sfoglia" in basso, poi i tre puntini (o "Modifica") in alto a destra e attiva l'interruttore accanto a "Google Drive" — da quel momento resterà visibile ogni volta che scegli un file, anche da VocalCue. Serve avere l'app Google Drive installata e l'accesso effettuato con il proprio account.</p>
           <p><strong>Nota:</strong> il selettore di file mostra tutti i file, non solo quelli che il telefono riconosce come audio — questo evita che alcuni mp3 (specialmente quelli scaricati con convertitori online) risultino erroneamente non selezionabili. Scegli comunque il file audio giusto: se per errore ne scegli uno non riproducibile, l'app te lo segnala.</p>
@@ -807,7 +876,8 @@
       <details class="faq-item">
         <summary>"Mantieni in memoria su questo dispositivo"</summary>
         <div class="faq-content">
-          <p>Opzione per evitare di riselezionare il file ogni volta: salva il file audio direttamente nel browser, fino a un totale di 250 MB su tutti i progetti insieme. Se lo spazio non basta per una nuova traccia, l'app ti chiederà quale traccia già salvata rimuovere per fare posto.</p>
+          <p>Opzione per evitare di riselezionare il file ogni volta <strong>su questo stesso dispositivo</strong>: salva il file audio direttamente nel browser, fino a un totale di 250 MB su tutti i progetti insieme. Se lo spazio non basta per una nuova traccia, l'app ti chiederà quale traccia già salvata rimuovere per fare posto.</p>
+          <p>È diversa dall'accesso con Google: questa resta legata al singolo browser/dispositivo (non ti segue su altri telefoni), ma funziona anche senza connessione a internet e senza dover accedere con nessun account. Se accedi con Google, per lo stesso scopo (non dover riselezionare il file) di solito ti basta quello — usa questa opzione in aggiunta solo se vuoi poter aprire quella traccia anche offline, o se preferisci non usare l'accesso Google.</p>
           <p>Nel menu, la voce <strong>"Memoria dispositivo"</strong> mostra l'elenco di tutte le tracce attualmente salvate in questo modo, con nome, dimensione e data di salvataggio, e quanto spazio stai occupando sul totale di 250 MB disponibili. Da lì puoi rimuoverne una in qualsiasi momento toccando l'icona del cestino accanto ad essa: questo libera <strong>spazio</strong> nell'app, ma <strong>non elimina la traccia dall'app</strong> — i suoi marcatori restano intatti, semplicemente la prossima volta che la selezioni ti verrà richiesto di riselezionare il file audio manualmente, come per qualsiasi altra traccia non mantenuta in memoria.</p>
         </div>
       </details>
@@ -820,10 +890,11 @@
       </details>
 
       <details class="faq-item">
-        <summary>Esportare/importare la configurazione — il tuo unico vero salvataggio</summary>
+        <summary>Esportare/importare la configurazione</summary>
         <div class="faq-content">
-          <p>Progetti, tracce e marcatori vengono tenuti solo nella memoria di questo browser su questo dispositivo: non c'è alcun salvataggio automatico altrove. Se svuoti la cache, disinstalli il browser, cambi telefono o semplicemente quella memoria viene cancellata, perdi tutto senza preavviso.</p>
-          <p>Per questo motivo, "Esporta progetti…" (che trovi nel menu, alla voce <strong>"Configurazione"</strong>) non è un'opzione solo per trasferire i dati su un altro dispositivo: è <strong>l'unico modo per avere una copia di sicurezza reale</strong> del tuo lavoro. Usalo regolarmente — ad esempio dopo ogni sessione in cui aggiungi tracce o marcatori. Alla pressione del pulsante ti verrà chiesto quali progetti includere nel file esportato: puoi esportarli tutti o solo quelli che ti interessano in quel momento. Conserva il file JSON scaricato in un posto sicuro (es. email a te stesso, Google Drive).</p>
+          <p>Progetti, tracce e marcatori vengono tenuti nella memoria di questo browser su questo dispositivo. <strong>Se non accedi con il tuo account Google</strong>, questo è l'unico posto in cui vivono: se svuoti la cache, disinstalli il browser, cambi telefono o semplicemente quella memoria viene cancellata, perdi tutto senza preavviso — in quel caso, esportare regolarmente è l'unico modo per avere una copia di sicurezza reale del tuo lavoro.</p>
+          <p><strong>Se invece accedi con Google</strong>, la tua configurazione viene già salvata automaticamente nel tuo Drive a ogni modifica: esportare non è più indispensabile come salvataggio, ma resta comodo per due cose diverse — tenere una copia extra in un posto totalmente indipendente (nel caso avessi mai problemi con l'account Google stesso), oppure condividere solo alcuni progetti con un collega.</p>
+          <p>"Esporta progetti…" (che trovi nel menu, alla voce <strong>"Configurazione"</strong>): alla pressione del pulsante ti verrà chiesto quali progetti includere nel file esportato — puoi esportarli tutti o solo quelli che ti interessano in quel momento. Conserva il file JSON scaricato in un posto sicuro (es. email a te stesso, un altro cloud).</p>
           <p>"Importa progetti…", nella stessa sezione, legge un file esportato in precedenza e ti mostra quali progetti contiene, lasciandoti scegliere quali aggiungere. <strong>Attenzione:</strong> se un progetto selezionato ha lo stesso nome di uno già presente nell'app, l'app ti chiede conferma e, se confermi, <strong>lo sostituisce del tutto, tracce e marcatori compresi</strong>. Solo i progetti con un nome diverso vengono aggiunti come nuovi, senza toccare nulla di esistente. Prima di importare, controlla sempre di non avere già un progetto con lo stesso nome a cui tieni.</p>
         </div>
       </details>
@@ -846,6 +917,14 @@
     </div>
   </section>
 
+  <section id="view-drive" class="hidden">
+    <div class="inst-body">
+      <p class="filename-hint" id="drive-usage-summary"></p>
+      <ul class="memory-list" id="drive-list"></ul>
+      <p class="empty-note hidden" id="drive-empty">Nessuna traccia ancora caricata su Drive.</p>
+    </div>
+  </section>
+
   <section id="view-config" class="hidden">
     <div class="inst-body">
       <div class="row">
@@ -861,6 +940,14 @@
   <section id="view-release" class="hidden">
     <div class="inst-body">
       <ul class="release-list">
+        <li>
+          <div class="release-date">20 dicembre 2026</div>
+          <ul class="release-items">
+            <li>Possibilità di accedere con il proprio account Google: i file audio caricati e la configurazione (progetti, tracce, marcatori, loop) vengono salvati automaticamente anche su Google Drive, per ritrovarli su altri dispositivi senza riselezionarli manualmente.</li>
+            <li>Nuova sezione "Memoria Google Drive" nel menu, con dimensione, data e spazio totale occupato per ogni traccia caricata su Drive.</li>
+            <li>Possibilità di caricare su Drive anche tracce aggiunte prima di aver effettuato l'accesso.</li>
+          </ul>
+        </li>
         <li>
           <div class="release-date">22 novembre 2026</div>
           <ul class="release-items">
@@ -915,7 +1002,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261122121735</p>
+  <p class="version-tag">Versione: 1.1.20261220133703</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -927,6 +1014,11 @@
 (function(){
 
 // ---------- State ----------
+const GOOGLE_CLIENT_ID = '834831244778-as2onvnd5stqdg1jsf19h5d9vjbd3vfe.apps.googleusercontent.com';
+const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+const DRIVE_FOLDER_NAME = 'VocalCue';
+const DRIVE_CONFIG_FILE_NAME = 'vocalcue-config.json';
+
 const CONFIG_KEY = 'vocalcue_config_v2';
 const MAX_BROWSER_STORAGE_BYTES = 250 * 1024 * 1024;
 let config = { projects: [] }; // {id,name,tracks:[{id,name,type,fileName,youtubeId,markers:[{id,label,time}],storedInBrowser}]}
@@ -953,6 +1045,7 @@ function showToast(msg, ms=3200){
 
 function saveConfig(){
   localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  if(typeof syncConfigToDrive === 'function') syncConfigToDrive();
 }
 function loadConfig(){
   try{
@@ -1196,7 +1289,7 @@ function renderTrackSelect(){
     const opt = document.createElement('option');
     opt.value = t.id;
     let label = t.name;
-    label += t.type === 'youtube' ? '  (YouTube)' : '  (File)';
+    label += t.type === 'youtube' ? '  (YouTube)' : (t.driveFileId ? '  (Drive)' : '  (File)');
     opt.textContent = label;
     if(t.id === currentTrackId) opt.selected = true;
     sel.appendChild(opt);
@@ -1424,14 +1517,15 @@ el('audio-file-input').addEventListener('change', (e)=>{
 
 // ---------- Tabs (Informazioni / Istruzioni / Memoria dispositivo) ----------
 function selectInfoTab(view){
-  const tabs = { projects: 'tab-projects', info: 'tab-info', instructions: 'tab-instructions', memory: 'tab-memory', config: 'tab-config', release: 'tab-release' };
-  const panels = { projects: 'view-projects', info: 'view-info', instructions: 'view-instructions', memory: 'view-memory', config: 'view-config', release: 'view-release' };
+  const tabs = { projects: 'tab-projects', info: 'tab-info', instructions: 'tab-instructions', memory: 'tab-memory', drive: 'tab-drive', config: 'tab-config', release: 'tab-release' };
+  const panels = { projects: 'view-projects', info: 'view-info', instructions: 'view-instructions', memory: 'view-memory', drive: 'view-drive', config: 'view-config', release: 'view-release' };
   Object.keys(tabs).forEach(key=>{
     el(tabs[key]).classList.toggle('active', key === view);
     el(panels[key]).classList.toggle('hidden', key !== view);
   });
   closeInfoMenu();
   if(view === 'memory') renderMemoryList();
+  if(view === 'drive') renderDriveList();
 }
 function openInfoMenu(){
   el('menu-dropdown').classList.add('open');
@@ -1454,6 +1548,7 @@ el('tab-projects').addEventListener('click', ()=> selectInfoTab('projects'));
 el('tab-info').addEventListener('click', ()=> selectInfoTab('info'));
 el('tab-instructions').addEventListener('click', ()=> selectInfoTab('instructions'));
 el('tab-memory').addEventListener('click', ()=> selectInfoTab('memory'));
+el('tab-drive').addEventListener('click', ()=> selectInfoTab('drive'));
 el('tab-config').addEventListener('click', ()=> selectInfoTab('config'));
 el('tab-release').addEventListener('click', ()=> selectInfoTab('release'));
 
@@ -1539,6 +1634,94 @@ async function renderMemoryList(){
   });
 }
 
+function getDriveItems(){
+  const items = [];
+  config.projects.forEach(p=>{
+    p.tracks.forEach(t=>{
+      if(t.driveFileId){
+        items.push({ projectId: p.id, trackId: t.id, name: t.name, projectName: p.name, fileName: t.fileName || '', driveFileId: t.driveFileId });
+      }
+    });
+  });
+  return items;
+}
+
+// Richiede a Drive dimensione e data di ogni file, una chiamata per file
+// (l'API Drive non permette di chiederle tutte insieme in una sola richiesta).
+async function fetchDriveItemsMeta(items){
+  await Promise.all(items.map(async (it)=>{
+    try{
+      const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + it.driveFileId + '?fields=size,modifiedTime');
+      if(res.ok){
+        const meta = await res.json();
+        it.size = meta.size ? parseInt(meta.size, 10) : null;
+        it.modifiedTime = meta.modifiedTime || null;
+      }
+    }catch(e){ /* se una singola traccia non risponde, mostriamo comunque le altre */ }
+  }));
+  return items;
+}
+
+async function renderDriveList(){
+  const list = el('drive-list');
+  const empty = el('drive-empty');
+  const summary = el('drive-usage-summary');
+  list.innerHTML = '';
+  summary.textContent = 'Caricamento…';
+  const items = getDriveItems();
+  if(items.length === 0){
+    summary.textContent = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  await fetchDriveItemsMeta(items);
+
+  const totalBytes = items.reduce((s,it)=> s + (it.size || 0), 0);
+  summary.textContent = formatMb(totalBytes) + ' occupati su Drive (' + items.length + (items.length === 1 ? ' traccia)' : ' tracce)');
+
+  items.sort((a,b)=> a.name.localeCompare(b.name, 'it', {sensitivity:'base'}));
+  items.forEach(it=>{
+    const li = document.createElement('li');
+
+    const info = document.createElement('div');
+    info.className = 'memory-item-info';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'memory-item-name';
+    nameEl.textContent = it.name + (it.projectName ? '  (' + it.projectName + ')' : '');
+    const metaEl = document.createElement('div');
+    metaEl.className = 'memory-item-meta';
+    const sizeText = it.size != null ? Math.round(it.size/1024) + ' KB' : '';
+    const dateText = it.modifiedTime ? new Date(it.modifiedTime).toLocaleDateString('it-IT') : '';
+    const parts = [it.fileName, sizeText, dateText].filter(Boolean);
+    metaEl.textContent = parts.length ? parts.join(' — ') : 'Su Google Drive';
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'icon-btn danger';
+    delBtn.setAttribute('aria-label', 'Rimuovi da Drive');
+    delBtn.title = 'Rimuovi da Drive';
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+    delBtn.addEventListener('click', async ()=>{
+      if(!confirm('Rimuovere "' + it.name + '" da Google Drive? Il file verrà eliminato dalla cartella "' + DRIVE_FOLDER_NAME + '" sul tuo Drive; la traccia e i suoi marcatori restano nell\'app.')) return;
+      try{
+        await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + it.driveFileId, { method: 'DELETE' });
+      }catch(e){ /* se la chiamata fallisce, rimuoviamo comunque il riferimento locale */ }
+      const track = findTrackById(it.trackId);
+      if(track) delete track.driveFileId;
+      saveConfig();
+      renderTrackSelect();
+      renderDriveList();
+      showToast('Traccia rimossa da Drive.');
+    });
+
+    li.appendChild(info);
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+
 // ---------- Tabs (file / youtube) ----------
 el('tab-file').addEventListener('click', ()=>{
   el('tab-file').classList.add('active');
@@ -1606,6 +1789,15 @@ el('btn-add-file-track').addEventListener('click', async ()=>{
       setButtonLoading(btn, true, 'Salvataggio nel browser…');
       await storeBlobWithLimit(track.id, file, trackName);
       track.storedInBrowser = true;
+    }
+
+    if(googleAccessToken){
+      setButtonLoading(btn, true, 'Caricamento su Drive…');
+      try{
+        track.driveFileId = await uploadFileToDrive(file);
+      }catch(e){
+        showToast('Non è stato possibile caricare il file su Drive: resta comunque disponibile su questo dispositivo.');
+      }
     }
 
     project.tracks.push(track);
@@ -1821,6 +2013,17 @@ function updateKeepCurrentButton(track){
   }
 }
 
+function updateDriveUploadButton(track){
+  const row = el('drive-upload-row');
+  // Visibile solo per tracce da file, già caricate in memoria, connessi a Google
+  // e non ancora presenti su Drive (es. caricate prima di aver effettuato l'accesso).
+  if(!track || track.type !== 'file' || !currentPlayableBlob || !googleAccessToken || track.driveFileId){
+    row.classList.add('hidden');
+    return;
+  }
+  row.classList.remove('hidden');
+}
+
 let playerReady = false;
 function setAddMarkerEnabled(enabled){
   playerReady = enabled;
@@ -1854,6 +2057,7 @@ async function loadTrackIntoPlayer(track, directFile){
     el('audio-player-box').classList.add('hidden');
     el('yt-player-box').classList.remove('hidden');
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
     loadYoutube(track.youtubeId);
     setAddMarkerEnabled(true);
     return;
@@ -1873,9 +2077,16 @@ async function loadTrackIntoPlayer(track, directFile){
     }catch(e){ /* ignora */ }
   }
 
+  if(!fileToPlay && track.driveFileId && googleAccessToken){
+    try{
+      fileToPlay = await downloadFileFromDrive(track.driveFileId, track.fileName);
+    }catch(e){ /* se Drive non risponde, si ricade sulla selezione manuale qui sotto */ }
+  }
+
   if(!fileToPlay){
     promptManualFile(track);
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
     return;
   }
 
@@ -1884,6 +2095,7 @@ async function loadTrackIntoPlayer(track, directFile){
   audio.src = currentObjectUrl;
   currentPlayableBlob = fileToPlay;
   updateKeepCurrentButton(track);
+  updateDriveUploadButton(track);
   setAddMarkerEnabled(true);
 
   // Alla creazione della traccia (directFile presente), registriamo un'impronta del file
@@ -1928,6 +2140,7 @@ el('manual-reselect-input').addEventListener('change', (e)=>{
     el('audio-player-box').classList.remove('hidden');
     currentPlayableBlob = f;
     updateKeepCurrentButton(getCurrentTrack());
+    updateDriveUploadButton(getCurrentTrack());
     setAddMarkerEnabled(true);
   }
 
@@ -1986,6 +2199,29 @@ el('btn-keep-current-in-browser').addEventListener('click', async ()=>{
   } finally {
     setButtonLoading(btn, false);
     updateKeepCurrentButton(track);
+    updateDriveUploadButton(track);
+  }
+});
+
+el('btn-upload-current-to-drive').addEventListener('click', async ()=>{
+  const track = getCurrentTrack();
+  if(!track || !currentPlayableBlob){ showToast('Nessun file caricato da caricare su Drive.'); return; }
+  if(!googleAccessToken){ showToast('Accedi con Google per usare questa funzione.'); return; }
+  const btn = el('btn-upload-current-to-drive');
+  setButtonLoading(btn, true, 'Caricamento su Drive…');
+  try{
+    const fileForUpload = (currentPlayableBlob instanceof File)
+      ? currentPlayableBlob
+      : new File([currentPlayableBlob], track.fileName || track.name, { type: currentPlayableBlob.type || 'audio/mpeg' });
+    track.driveFileId = await uploadFileToDrive(fileForUpload);
+    saveConfig();
+    renderTrackSelect();
+    showToast('Traccia caricata su Drive.');
+  }catch(e){
+    showToast('Non è stato possibile caricare il file su Drive. Riprova più tardi.');
+  } finally {
+    setButtonLoading(btn, false);
+    updateDriveUploadButton(track);
   }
 });
 
@@ -2187,6 +2423,254 @@ el('btn-export').addEventListener('click', ()=>{
   });
 });
 
+// ---------- Google Drive: accesso e sincronizzazione ----------
+let googleTokenClient = null;
+let googleAccessToken = null; // solo in memoria, mai salvato su disco
+let driveFolderId = null;
+let driveConfigFileId = null;
+
+function initGoogleAuthWhenReady(){
+  if(window.google && google.accounts && google.accounts.oauth2){
+    googleTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GOOGLE_DRIVE_SCOPE,
+      callback: (response)=>{
+        if(response.error){
+          showToast('Accesso con Google non riuscito.');
+          return;
+        }
+        googleAccessToken = response.access_token;
+        onGoogleSignedIn();
+      }
+    });
+    el('btn-google-signin').disabled = false;
+  } else {
+    setTimeout(initGoogleAuthWhenReady, 300);
+  }
+}
+
+el('btn-google-signin').addEventListener('click', ()=>{
+  if(!googleTokenClient){ showToast('Attendi un istante, il login con Google si sta preparando.'); return; }
+  googleTokenClient.requestAccessToken({ prompt: 'consent' });
+});
+
+el('google-account-chip').addEventListener('click', ()=>{
+  if(!confirm('Disconnettersi da Google? I dati restano comunque salvati su questo dispositivo e sul tuo Drive.')) return;
+  if(googleAccessToken && window.google && google.accounts && google.accounts.oauth2){
+    google.accounts.oauth2.revoke(googleAccessToken, ()=>{});
+  }
+  googleAccessToken = null;
+  driveFolderId = null;
+  driveConfigFileId = null;
+  el('google-account-chip').classList.add('hidden');
+  el('btn-google-signin').classList.remove('hidden');
+  el('tab-drive').classList.add('hidden');
+  if(!el('view-drive').classList.contains('hidden')) selectInfoTab('projects');
+  updateDriveUploadButton(getCurrentTrack());
+  showToast('Disconnesso da Google.');
+});
+
+async function onGoogleSignedIn(){
+  el('btn-google-signin').classList.add('hidden');
+  el('google-account-chip').classList.remove('hidden');
+  el('tab-drive').classList.remove('hidden');
+  el('google-account-name').textContent = 'Connesso';
+  updateDriveUploadButton(getCurrentTrack());
+  try{
+    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + googleAccessToken }
+    });
+    if(res.ok){
+      const info = await res.json();
+      if(info.name) el('google-account-name').textContent = info.name;
+      if(info.picture){
+        el('google-account-avatar').src = info.picture;
+        el('google-account-avatar').classList.remove('hidden');
+      }
+    }
+  }catch(e){ /* non critico: il chip resta con l'etichetta generica "Connesso" */ }
+
+  try{
+    await ensureDriveFolder();
+    await checkDriveConfigOnSignIn();
+  }catch(e){ /* la sincronizzazione con Drive è un potenziamento opzionale, non blocca l'uso dell'app */ }
+}
+
+// Richiede un nuovo token in modo silenzioso (senza mostrare popup, se la sessione Google
+// è ancora valida), usato quando una chiamata a Drive risponde "non autorizzato".
+function silentGoogleReauth(){
+  return new Promise((resolve)=>{
+    if(!googleTokenClient){ resolve(false); return; }
+    const prevCallback = googleTokenClient.callback;
+    googleTokenClient.callback = (response)=>{
+      googleTokenClient.callback = prevCallback;
+      if(response.error){ resolve(false); return; }
+      googleAccessToken = response.access_token;
+      resolve(true);
+    };
+    try{
+      googleTokenClient.requestAccessToken({ prompt: '' });
+    }catch(e){ resolve(false); }
+  });
+}
+
+async function driveApiFetch(url, options){
+  options = options || {};
+  if(!googleAccessToken) throw new Error('Non connesso a Google.');
+  options.headers = Object.assign({}, options.headers, { Authorization: 'Bearer ' + googleAccessToken });
+  let res = await fetch(url, options);
+  if(res.status === 401){
+    const reauthed = await silentGoogleReauth();
+    if(reauthed){
+      options.headers.Authorization = 'Bearer ' + googleAccessToken;
+      res = await fetch(url, options);
+    }
+  }
+  return res;
+}
+
+async function ensureDriveFolder(){
+  if(driveFolderId) return driveFolderId;
+  const q = encodeURIComponent("name='" + DRIVE_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&spaces=drive&fields=files(id,name)');
+  const data = await res.json();
+  if(data.files && data.files.length > 0){
+    driveFolderId = data.files[0].id;
+  } else {
+    const createRes = await driveApiFetch('https://www.googleapis.com/drive/v3/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+    });
+    const createData = await createRes.json();
+    driveFolderId = createData.id;
+  }
+  return driveFolderId;
+}
+
+async function findDriveConfigFile(){
+  if(driveConfigFileId) return driveConfigFileId;
+  const folderId = await ensureDriveFolder();
+  const q = encodeURIComponent("name='" + DRIVE_CONFIG_FILE_NAME + "' and '" + folderId + "' in parents and trashed=false");
+  const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&spaces=drive&fields=files(id,name)');
+  const data = await res.json();
+  driveConfigFileId = (data.files && data.files[0]) ? data.files[0].id : null;
+  return driveConfigFileId;
+}
+
+// Chiamata una sola volta, subito dopo il login: se su Drive esiste già una configurazione
+// salvata in precedenza (da un altro dispositivo), la propone in importazione.
+async function checkDriveConfigOnSignIn(){
+  const fileId = await findDriveConfigFile();
+  if(!fileId) return;
+  const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media');
+  if(!res.ok) return;
+  const parsed = await res.json();
+  if(parsed.projects && parsed.projects.length > 0){
+    importProjectsFromParsed(parsed, 'Trovata una configurazione già salvata sul tuo Drive. Scegli quali progetti importare qui.');
+  }
+}
+
+// Salva (o aggiorna) la configurazione su Drive. Chiamata in automatico dopo ogni
+// saveConfig(), se l'utente è connesso; fallisce silenziosamente se Drive non risponde,
+// senza interrompere l'uso dell'app.
+async function syncConfigToDrive(){
+  if(!googleAccessToken) return;
+  try{
+    const folderId = await ensureDriveFolder();
+    const fileId = await findDriveConfigFile();
+    const data = JSON.stringify({ projects: config.projects }, null, 2);
+    if(fileId){
+      await driveApiFetch('https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=media', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: data
+      });
+    } else {
+      const metadata = { name: DRIVE_CONFIG_FILE_NAME, parents: [folderId] };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], {type:'application/json'}));
+      form.append('file', new Blob([data], {type:'application/json'}));
+      const res = await driveApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        body: form
+      });
+      const createData = await res.json();
+      driveConfigFileId = createData.id;
+    }
+  }catch(e){ /* sincronizzazione opzionale, nessuna interruzione per l'utente */ }
+}
+
+// Carica un file audio su Drive, restituendo l'ID del file creato.
+async function uploadFileToDrive(file){
+  const folderId = await ensureDriveFolder();
+  const metadata = { name: file.name, parents: [folderId] };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify(metadata)], {type:'application/json'}));
+  form.append('file', file);
+  const res = await driveApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'POST',
+    body: form
+  });
+  if(!res.ok) throw new Error('Caricamento su Drive non riuscito.');
+  const data = await res.json();
+  return data.id;
+}
+
+// Scarica un file audio da Drive, restituendo un oggetto Blob pronto per la riproduzione.
+async function downloadFileFromDrive(fileId, fileName){
+  const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media');
+  if(!res.ok) throw new Error('Download da Drive non riuscito.');
+  const blob = await res.blob();
+  return new File([blob], fileName || 'audio', { type: blob.type || 'audio/mpeg' });
+}
+
+initGoogleAuthWhenReady();
+
+function importProjectsFromParsed(parsed, pickerNote){
+  if(!parsed.projects || !Array.isArray(parsed.projects) || parsed.projects.length === 0){
+    showToast('File di configurazione non valido.');
+    return;
+  }
+  const info = parsed.projects.map(p=> ({ name: p.name, trackCount: (p.tracks || []).length }));
+  buildPickerModal(
+    'Scegli i progetti da importare',
+    pickerNote || 'Un progetto con lo stesso nome di uno già presente verrà sostituito; gli altri vengono aggiunti come nuovi.',
+    info,
+    'Importa selezionati',
+    (checkedIdx)=>{
+      let importedCount = 0;
+      checkedIdx.forEach(i=>{
+        const p = parsed.projects[i];
+        const existingIndex = config.projects.findIndex(ep => ep.name.trim().toLowerCase() === (p.name || '').trim().toLowerCase());
+        if(existingIndex !== -1){
+          const overwrite = confirm('Esiste già un progetto chiamato "' + p.name + '". Vuoi sostituirlo con quello importato?\n\nOK = sostituisci (le tracce e i marcatori attuali di quel progetto andranno persi)\nAnnulla = salta questo progetto, lasciando quello esistente invariato');
+          if(!overwrite) return;
+        }
+        p.id = uid();
+        // Il file esportato non contiene mai i file audio salvati nel browser (solo i metadati):
+        // azzeriamo sempre questo flag, altrimenti un'importazione su un altro dispositivo
+        // dichiarerebbe erroneamente "già in memoria" una traccia che lì non esiste.
+        (p.tracks || []).forEach(t=>{ t.id = uid(); t.storedInBrowser = false; });
+        if(existingIndex !== -1){
+          config.projects[existingIndex] = p;
+        } else {
+          config.projects.push(p);
+        }
+        importedCount++;
+      });
+      saveConfig();
+      renderProjectSelect();
+      renderTrackSelect();
+      if(importedCount > 0){
+        showToast(importedCount + (importedCount === 1 ? ' progetto importato.' : ' progetti importati.'));
+      } else {
+        showToast('Nessun progetto importato.');
+      }
+    }
+  );
+}
+
 el('btn-import').addEventListener('click', ()=> el('import-file-input').click());
 el('import-file-input').addEventListener('change', async (e)=>{
   const file = e.target.files[0];
@@ -2194,44 +2678,7 @@ el('import-file-input').addEventListener('change', async (e)=>{
   try{
     const text = await file.text();
     const parsed = JSON.parse(text);
-    if(!parsed.projects || !Array.isArray(parsed.projects) || parsed.projects.length === 0) throw new Error('Formato non valido');
-    const info = parsed.projects.map(p=> ({ name: p.name, trackCount: (p.tracks || []).length }));
-    buildPickerModal(
-      'Scegli i progetti da importare',
-      'Un progetto con lo stesso nome di uno già presente verrà sostituito; gli altri vengono aggiunti come nuovi.',
-      info,
-      'Importa selezionati',
-      (checkedIdx)=>{
-        let importedCount = 0;
-        checkedIdx.forEach(i=>{
-          const p = parsed.projects[i];
-          const existingIndex = config.projects.findIndex(ep => ep.name.trim().toLowerCase() === (p.name || '').trim().toLowerCase());
-          if(existingIndex !== -1){
-            const overwrite = confirm('Esiste già un progetto chiamato "' + p.name + '". Vuoi sostituirlo con quello importato?\n\nOK = sostituisci (le tracce e i marcatori attuali di quel progetto andranno persi)\nAnnulla = salta questo progetto, lasciando quello esistente invariato');
-            if(!overwrite) return;
-          }
-          p.id = uid();
-          // Il file esportato non contiene mai i file audio salvati nel browser (solo i metadati):
-          // azzeriamo sempre questo flag, altrimenti un'importazione su un altro dispositivo
-          // dichiarerebbe erroneamente "già in memoria" una traccia che lì non esiste.
-          (p.tracks || []).forEach(t=>{ t.id = uid(); t.storedInBrowser = false; });
-          if(existingIndex !== -1){
-            config.projects[existingIndex] = p;
-          } else {
-            config.projects.push(p);
-          }
-          importedCount++;
-        });
-        saveConfig();
-        renderProjectSelect();
-        renderTrackSelect();
-        if(importedCount > 0){
-          showToast(importedCount + (importedCount === 1 ? ' progetto importato.' : ' progetti importati.'));
-        } else {
-          showToast('Nessun progetto importato.');
-        }
-      }
-    );
+    importProjectsFromParsed(parsed);
   }catch(err){
     showToast('File di configurazione non valido.');
   }
