@@ -1090,7 +1090,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.1.20261220173930 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.1.20261220175236 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2921,7 +2921,13 @@ async function onGoogleSignedIn(){
 
   try{
     await ensureDriveFolder();
-    await checkDriveConfigOnSignIn();
+    const proposedImport = await checkDriveConfigOnSignIn();
+    // Allinea subito Drive con lo stato attuale del dispositivo: se qui c'è una
+    // traccia (o un progetto) che su Drive non esiste ancora, viene caricata ora,
+    // invece di aspettare il prossimo salvataggio qualsiasi. Solo se non è stata
+    // proposta una scelta di importazione: altrimenti aspettiamo la tua decisione,
+    // che attiverà da sé la sincronizzazione subito dopo.
+    if(!proposedImport) await syncConfigToDrive();
   }catch(e){ /* la sincronizzazione con Drive è un potenziamento opzionale, non blocca l'uso dell'app */ }
 }
 
@@ -2983,15 +2989,57 @@ async function findDriveConfigFile(){
 
 // Chiamata una sola volta, subito dopo il login: se su Drive esiste già una configurazione
 // salvata in precedenza (da un altro dispositivo), la propone in importazione.
-async function checkDriveConfigOnSignIn(){
-  const fileId = await findDriveConfigFile();
-  if(!fileId) return;
-  const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media');
-  if(!res.ok) return;
-  const parsed = await res.json();
-  if(parsed.projects && parsed.projects.length > 0){
-    importProjectsFromParsed(parsed, 'Trovata una configurazione già salvata sul tuo Drive. Scegli quali progetti importare qui.');
+// Riassume marcatori e loop di una traccia in una stringa comparabile: non ci
+// interessa individuare esattamente cosa differisce, solo se c'è almeno una
+// differenza tra la versione locale e quella su Drive.
+function summarizeMarkersAndLoops(track){
+  const markers = (track.markers || []).map(m => Math.round(m.time) + '|' + (m.label || '').trim().toLowerCase()).sort();
+  const loops = (track.loops || []).map(l => Math.round(l.start) + '-' + Math.round(l.end) + '|' + (l.label || '').trim().toLowerCase()).sort();
+  return JSON.stringify({ markers, loops });
+}
+
+// Un progetto viene considerato "diverso" se contiene una traccia non presente
+// in locale, oppure una traccia con lo stesso nome ma marcatori/loop differenti.
+function projectDiffersFromLocal(driveProject, localProject){
+  const localTracksByName = new Map(localProject.tracks.map(t => [t.name.trim().toLowerCase(), t]));
+  for(const driveTrack of driveProject.tracks){
+    const localTrack = localTracksByName.get((driveTrack.name || '').trim().toLowerCase());
+    if(!localTrack) return true;
+    if(summarizeMarkersAndLoops(localTrack) !== summarizeMarkersAndLoops(driveTrack)) return true;
   }
+  return false;
+}
+
+async function checkDriveConfigOnSignIn(){
+  // Confronta i progetti già presenti su Drive con quelli di questo dispositivo
+  // (per nome) e propone in importazione solo quelli realmente mancanti qui —
+  // non l'intera configurazione. Così facendo: se non c'è nulla di nuovo, non
+  // compare alcun messaggio (vale per ogni connessione, non solo la prima), e se
+  // c'è qualcosa di nuovo (da un altro dispositivo, o backup precedente), viene
+  // segnalato in modo puntuale.
+  const fileId = await findDriveConfigFile();
+  if(!fileId) return false;
+  let parsed;
+  try{
+    const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media');
+    if(!res.ok) return false;
+    parsed = await res.json();
+  }catch(e){ return false; }
+  if(!parsed.projects || parsed.projects.length === 0) return false;
+
+  const localByName = new Map(config.projects.map(p => [p.name.trim().toLowerCase(), p]));
+  const toPropose = parsed.projects.filter(driveProject=>{
+    const localProject = localByName.get((driveProject.name || '').trim().toLowerCase());
+    if(!localProject) return true; // progetto non presente in locale
+    return projectDiffersFromLocal(driveProject, localProject); // stesso nome, ma tracce diverse
+  });
+  if(toPropose.length === 0) return false; // niente di diverso da proporre
+
+  importProjectsFromParsed(
+    { projects: toPropose },
+    'Il tuo Drive contiene ' + toPropose.length + (toPropose.length === 1 ? ' progetto diverso' : ' progetti diversi') + ' da questo dispositivo (nuovo, o con tracce aggiornate). Scegli quali importare.'
+  );
+  return true; // è stata mostrata una scelta: la sincronizzazione avverrà da sé dopo la tua decisione
 }
 
 // Salva (o aggiorna) la configurazione su Drive. Chiamata in automatico dopo ogni
