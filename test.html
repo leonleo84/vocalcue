@@ -952,7 +952,7 @@
         <div class="faq-content">
           <p>Per le tracce caricate da file (o da Drive), i pulsanti "−1"/"+1" nella sezione Riproduzione alzano o abbassano la tonalità di un semitono alla volta (da −6 a +6), senza cambiare la velocità — utile per adattare una base a una voce diversa. "Reset" riporta tutto alla tonalità originale. Il cambiamento si applica solo mentre ascolti quella traccia in quella sessione: riselezionando la traccia o cambiandone un'altra, si riparte sempre dalla tonalità originale.</p>
           <p><strong>Non disponibile per le tracce da YouTube:</strong> il video incorporato non permette l'accesso diretto all'audio necessario per cambiarne la tonalità — è un limite di come YouTube espone i propri video, non qualcosa che l'app possa aggirare.</p>
-          <p><strong>Schermo bloccato (Android):</strong> con la tonalità modificata, se lo schermo si blocca la riproduzione si mette in pausa automaticamente (invece di interrompersi in modo imprevedibile); riaprendo l'app basta toccare play per continuare da dove eri rimasto. Con la tonalità originale (0 semitoni) questo limite non c'è.</p>
+          <p><strong>Schermo bloccato (Android):</strong> con la tonalità modificata, la riproduzione a schermo bloccato può ancora interrompersi, a seconda del telefono — un limite tecnico di Android con questo tipo di audio, non ancora risolto del tutto. Se capita, puoi provare a riprenderla dai controlli sulla schermata di blocco stessa, oppure riaprendo l'app e toccando play. Con la tonalità originale (0 semitoni) questo limite non c'è.</p>
         </div>
       </details>
 
@@ -1100,7 +1100,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.2.20261228164042 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.2.20261228164801 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2382,7 +2382,6 @@ let pitchSourceBuffer = null;
 let pitchCurrentTimeCache = 0;
 let pitchShifterCtorPromise = null;
 let pitchIsPlaying = false;
-let pitchPausedByBackground = false; // true se la pausa è stata forzata dal blocco schermo/app in background
 
 function getPitchRatio(semitones){
   return Math.pow(2, semitones / 12);
@@ -2728,13 +2727,13 @@ el('goto-time-input').addEventListener('keydown', (e)=>{
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){
     if(pitchEngineActive && pitchIsPlaying){
+      // Tentativo: "rilanciamo" subito la riproduzione, proprio come un tocco
+      // manuale sul pulsante play della notifica di sistema — con la speranza
+      // che Android la tratti come una ripartenza esplicita e la lasci continuare
+      // anche a schermo bloccato, invece di sospenderla.
       pausePitchEngine();
-      pitchPausedByBackground = true;
+      resumePitchEngine();
     }
-  } else if(pitchPausedByBackground){
-    pitchPausedByBackground = false;
-    showToast('La riproduzione con tonalità modificata si è messa in pausa quando lo schermo si è bloccato: tocca play per continuare.', 6000);
-    updateCustomPlayerUI();
   }
 });
 
