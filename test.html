@@ -1100,7 +1100,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.2.20261228170126 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.2.20261228170952 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2457,7 +2457,7 @@ async function enablePitchShift(semitones){
     const audioBuffer = await pitchAudioCtx.decodeAudioData(arrayBuffer);
     pitchSourceBuffer = audioBuffer;
 
-    pitchShifterInstance = new Ctor(pitchAudioCtx, audioBuffer, 4096);
+    pitchShifterInstance = new Ctor(pitchAudioCtx, audioBuffer, 8192);
     pitchShifterInstance.tempo = 1;
     pitchShifterInstance.pitch = getPitchRatio(semitones);
     pitchShifterInstance.on('play', (detail)=>{ pitchCurrentTimeCache = detail.timePlayed; });
