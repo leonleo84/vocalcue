@@ -952,6 +952,7 @@
         <div class="faq-content">
           <p>Per le tracce caricate da file (o da Drive), i pulsanti "−1"/"+1" nella sezione Riproduzione alzano o abbassano la tonalità di un semitono alla volta (da −6 a +6), senza cambiare la velocità — utile per adattare una base a una voce diversa. "Reset" riporta tutto alla tonalità originale. Il cambiamento si applica solo mentre ascolti quella traccia in quella sessione: riselezionando la traccia o cambiandone un'altra, si riparte sempre dalla tonalità originale.</p>
           <p><strong>Non disponibile per le tracce da YouTube:</strong> il video incorporato non permette l'accesso diretto all'audio necessario per cambiarne la tonalità — è un limite di come YouTube espone i propri video, non qualcosa che l'app possa aggirare.</p>
+          <p><strong>Schermo bloccato (Android):</strong> con la tonalità modificata, se lo schermo si blocca la riproduzione si mette in pausa automaticamente (invece di interrompersi in modo imprevedibile); riaprendo l'app basta toccare play per continuare da dove eri rimasto. Con la tonalità originale (0 semitoni) questo limite non c'è.</p>
         </div>
       </details>
 
@@ -1099,7 +1100,7 @@
     </div>
   </section>
 
-  <p class="version-tag">Versione: 1.2.20261228162932 — BUILD DI TEST (dati separati da quelli reali)</p>
+  <p class="version-tag">Versione: 1.2.20261228164042 — BUILD DI TEST (dati separati da quelli reali)</p>
   <p class="version-tag">Realizzato con <span aria-label="amore">❤️</span> da Leonardo e <span style="color:#D97757;">Claude</span>.</p>
 
 </div>
@@ -2209,6 +2210,7 @@ async function loadTrackIntoPlayer(track, directFile){
   updateDriveUploadButton(track);
   setAddMarkerEnabled(true);
   updateCustomPlayerUI();
+  updateMediaSessionMetadata(track);
   audio.addEventListener('loadedmetadata', updateCustomPlayerUI, { once: true });
 
   // Alla creazione della traccia (directFile presente), registriamo un'impronta del file
@@ -2380,6 +2382,7 @@ let pitchSourceBuffer = null;
 let pitchCurrentTimeCache = 0;
 let pitchShifterCtorPromise = null;
 let pitchIsPlaying = false;
+let pitchPausedByBackground = false; // true se la pausa è stata forzata dal blocco schermo/app in background
 
 function getPitchRatio(semitones){
   return Math.pow(2, semitones / 12);
@@ -2422,6 +2425,7 @@ function resumePitchEngine(){
   if(!pitchShifterInstance || !pitchGainNode) return;
   try{ pitchShifterInstance.connect(pitchGainNode); pitchIsPlaying = true; }catch(e){}
   try{ el('pitch-audio-sink').play().catch(()=>{}); }catch(e){}
+  updateMediaSessionPlaybackState(true);
 }
 
 function pausePitchEngine(){
@@ -2619,6 +2623,29 @@ function engineIsPlaying(){
   return !el('audio-player').paused;
 }
 
+// ---------- Media Session: aiuta Android a riconoscere la riproduzione come
+// musica legittima (mostra i controlli sulla schermata di blocco e, come
+// effetto collaterale sperato, può evitare che l'audio venga interrotto). ----------
+function updateMediaSessionMetadata(track){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track ? track.name : 'VocalCue',
+      artist: 'VocalCue'
+    });
+  }catch(e){ /* non critico */ }
+}
+function updateMediaSessionPlaybackState(playing){
+  if(!('mediaSession' in navigator)) return;
+  try{ navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){ /* non critico */ }
+}
+if('mediaSession' in navigator){
+  try{
+    navigator.mediaSession.setActionHandler('play', ()=> engineTogglePlayPause());
+    navigator.mediaSession.setActionHandler('pause', ()=> engineTogglePlayPause());
+  }catch(e){ /* non critico */ }
+}
+
 function engineTogglePlayPause(){
   const track = getCurrentTrack();
   if(!track || track.type === 'youtube') return;
@@ -2628,6 +2655,7 @@ function engineTogglePlayPause(){
     const audio = el('audio-player');
     if(audio.paused){ audio.play().catch(()=>{}); } else { audio.pause(); }
   }
+  updateMediaSessionPlaybackState(engineIsPlaying());
   updateCustomPlayerUI();
 }
 
@@ -2695,6 +2723,19 @@ el('btn-goto-time').addEventListener('click', ()=>{
 });
 el('goto-time-input').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter') el('btn-goto-time').click();
+});
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    if(pitchEngineActive && pitchIsPlaying){
+      pausePitchEngine();
+      pitchPausedByBackground = true;
+    }
+  } else if(pitchPausedByBackground){
+    pitchPausedByBackground = false;
+    showToast('La riproduzione con tonalità modificata si è messa in pausa quando lo schermo si è bloccato: tocca play per continuare.', 6000);
+    updateCustomPlayerUI();
+  }
 });
 
 setInterval(()=>{
